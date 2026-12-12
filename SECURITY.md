@@ -1,41 +1,11 @@
 # Security policy
 
-## Supported versions
+shipout reads files written by you and by tools you run (LaTeX sources, result files). It
+never uses the network and has no telemetry.
 
-Only the latest release of `unpatched` gets fixes. The database on the `db`
-release is rebuilt every day.
+Report vulnerabilities privately through
+[GitHub security advisories](https://github.com/Amet13/shipout/security/advisories/new).
+Do not open a public issue. You should get a first reply within 7 days.
 
-## Reporting a vulnerability
-
-Please do not open a public issue.
-
-Report it privately with GitHub's "Report a vulnerability" button on the
-Security tab of this repository
-(<https://github.com/Amet13/unpatched/security/advisories/new>). Say:
-
-- what is wrong and what it lets an attacker do
-- the version, and the steps to reproduce it
-- how you think it can be fixed, if you know
-
-You can expect an answer within 72 hours, and a fix or a plan within 14 days.
-The fix is released before the advisory is published, and you are credited
-unless you ask not to be.
-
-## What counts
-
-Things that are in scope: running unpatched on untrusted input (config files,
-source data, the MCP server's input), leaking a secret (a token in a log or an
-issue), a release or database that does not match its checksum or attestation,
-and weaknesses in the workflows of this repository.
-
-A wrong verdict (a missed or false vulnerability) is not a security report. Use
-the "Wrong verdict" issue template.
-
-## Checking what you download
-
-Every release has `sha256.sum` and a GitHub build-provenance attestation. The
-database has `SHA256SUMS` and an attestation too:
-
-```sh
-gh attestation verify unpatched-db.sqlite.zst --repo Amet13/unpatched
-```
+Parsers keep their input bounded, and paths named inside a project stay inside the
+project folder.

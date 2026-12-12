@@ -1,0 +1,121 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+fn shipout(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_shipout"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn example() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/paper")
+}
+
+fn scratch(name: &str) -> PathBuf {
+    let p = std::env::temp_dir().join(format!("shipout-test-{}-{name}", std::process::id()));
+    let _ = fs::remove_dir_all(&p);
+    fs::create_dir_all(&p).unwrap();
+    p
+}
+
+fn stdout(o: &Output) -> String {
+    String::from_utf8_lossy(&o.stdout).into_owned()
+}
+
+#[test]
+fn flatten_inlines_and_strips() {
+    let main = example().join("main.tex");
+    let out = shipout(&["flatten", main.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(0));
+    let t = stdout(&out);
+    assert!(t.contains("Intro text. 50\\% of runs agree.%"), "{t}");
+    assert!(t.contains("\\clearpage\n\\section{Method}"), "{t}");
+    assert!(
+        !t.contains("private note") && !t.contains("TODO") && !t.contains("our repo"),
+        "{t}"
+    );
+    assert!(!t.contains("\\input{sections/intro}"), "{t}");
+}
+
+#[test]
+fn check_camera_ready_finds_the_todo_only() {
+    let main = example().join("main.tex");
+    let out = shipout(&["check", main.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1));
+    let t = stdout(&out);
+    assert!(t.contains("main.tex:3  todo-marker"), "{t}");
+    assert!(!t.contains("identity"), "{t}");
+}
+
+#[test]
+fn check_anonymous_finds_identity() {
+    let main = example().join("main.tex");
+    let out = shipout(&["check", "--anonymous", main.to_str().unwrap()]);
+    let t = stdout(&out);
+    for rule in ["author-block", "identity-email", "identity-link"] {
+        assert!(t.contains(rule), "{rule} missing in:\n{t}");
+    }
+}
+
+#[test]
+fn pack_writes_a_clean_bundle() {
+    let main = example().join("main.tex");
+    let dir = scratch("pack").join("out");
+    let out = shipout(&["pack", main.to_str().unwrap(), "-o", dir.to_str().unwrap()]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    for f in ["main.tex", "main.bbl", "figures/plot.pdf"] {
+        assert!(dir.join(f).is_file(), "{f} missing");
+    }
+    assert!(!dir.join("sections").exists());
+    assert!(!dir.join("refs.bib").exists());
+    // A second run must not overwrite.
+    let again = shipout(&["pack", main.to_str().unwrap(), "-o", dir.to_str().unwrap()]);
+    assert_eq!(again.status.code(), Some(2));
+}
+
+#[test]
+fn missing_files_are_reported_and_paths_cannot_escape() {
+    let d = scratch("missing");
+    fs::write(
+        d.join("main.tex"),
+        "\\input{gone}\n\\input{../secret}\n\\includegraphics{nope}\n\\includegraphics{/etc/passwd}\n\\bibliography{refs}\n",
+    )
+    .unwrap();
+    let out = shipout(&["check", d.join("main.tex").to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1));
+    let t = stdout(&out);
+    for rule in [
+        "missing-input",
+        "missing-graphic",
+        "absolute-path",
+        "missing-bbl",
+    ] {
+        assert!(t.contains(rule), "{rule} missing in:\n{t}");
+    }
+    // `../secret` is reported missing, never read.
+    assert_eq!(t.matches("missing-input").count(), 2, "{t}");
+}
+
+#[test]
+fn include_cycle_is_an_error() {
+    let d = scratch("cycle");
+    fs::write(d.join("main.tex"), "\\input{a}\n").unwrap();
+    fs::write(d.join("a.tex"), "\\input{main}\n").unwrap();
+    let out = shipout(&["flatten", d.join("main.tex").to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(2));
+}
+
+#[test]
+fn json_output() {
+    let main = example().join("main.tex");
+    let out = shipout(&["check", "--json", main.to_str().unwrap()]);
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v[0]["rule"], "todo-marker");
+}

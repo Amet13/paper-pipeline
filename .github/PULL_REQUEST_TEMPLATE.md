@@ -1,11 +1,10 @@
-## What
+## Summary
 
-## Why
+What changed and why.
 
-## Tests
+## Checks
 
-<!-- `cargo xtask check` passes. A wrong-verdict fix starts as a failing corpus case. -->
-
-## Changelog
-
-<!-- A line under `## [Unreleased]` in CHANGELOG.md, or say why none is needed. -->
+- [ ] `cargo fmt --all --check` and `cargo clippy --workspace --all-targets -- -D warnings` pass
+- [ ] `cargo test --workspace` passes
+- [ ] New behavior has a test
+- [ ] `CHANGELOG.md` has a line under Unreleased if the change is user-visible
