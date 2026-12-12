@@ -1,13 +1,1 @@
 /target
-/book
-*.sqlite
-*.sqlite.zst
-!fixtures/**/*.sqlite
-.unpatched/
-/dist
-.DS_Store
-*.swp
-.idea/
-.vscode/
-*.snap.new
-.claude/worktrees/

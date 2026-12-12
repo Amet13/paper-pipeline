@@ -1,35 +1,31 @@
 #!/usr/bin/env bash
 # Merges the open same-repository pull request for <branch> labelled `automerge` when its
 # head is <sha>, every check run on <sha> passed and the branch is not behind main, then
-# starts on main what the merge would have started (a merge made with GITHUB_TOKEN starts
-# no workflows by itself): ci and codeql always, pages when a
-# changed file matches their push path filters.
+# starts the CI workflow on main (a merge made with GITHUB_TOKEN starts no workflows by
+# itself). Release is not started: it runs on a version change, which these pull
+# requests never make.
 #
-# A branch behind main was tested without main's newest commits, so it is not merged:
-# main is merged into it and ci starts again on it (that run merges it when it passes).
+# A branch behind main was tested without main's newest commits, so it is not merged: main
+# is merged into it and the CI workflow is dispatched on it (a branch updated with
+# GITHUB_TOKEN gets only pull_request runs that wait for a person's approval; the
+# dispatched run does not). That run's `automerge` job calls this script again and merges.
+# When the update fails, an issue asks a person to press "Update branch"; it closes when
+# the pull request merges.
 #
-# Only pull requests opened by the repository owner, the repository's own workflows
-# (GitHub Actions) or Dependabot are merged; anyone else's is left for a person, even
-# with the label (adding a label needs triage access, so this matters only for people
-# given access to the repository).
+# Only pull requests opened by the repository owner, the repository's own workflows or
+# Dependabot are merged; anyone else's is left for a person, even with the label.
 #
 #   .github/scripts/automerge.sh <branch> <sha> [check suite to ignore]
 #
-# The third argument is the calling run's own check suite: its jobs are still running
-# while it asks, and the caller has already checked them. AUTOMERGE_WAIT (seconds,
-# default 0) waits that long for checks still running (codeql started next to ci).
 # Needs GH_TOKEN (contents: write, pull-requests: write, actions: write, checks: read,
-# issues: write) and GH_REPO; reads the workflows' path filters from .github/workflows.
+# issues: write) and GH_REPO. Never checks out or runs the pull request's code.
 set -euo pipefail
 branch="$1"
 sha="$2"
 ignore_suite="${3:-0}"
-wait="${AUTOMERGE_WAIT:-0}"
 here="$(cd "$(dirname "$0")" && pwd)"
-workflows="${WORKFLOWS_DIR:-$here/../workflows}"
-
 owner="${GH_REPO%%/*}"
-# gh names apps "app/<slug>"; the REST form "<slug>[bot]" is accepted too.
+
 pr="$(SHA="$sha" OWNER="$owner" gh pr list --head "$branch" --state open \
   --json number,headRefOid,labels,isCrossRepository,author \
   --jq '[.[] | select(.isCrossRepository == false and .headRefOid == env.SHA
@@ -41,43 +37,81 @@ if [ -z "$pr" ]; then
   exit 0
 fi
 
-waited=0
-while :; do
-  # "failed <name>" or "pending <name>" for every check run that has not passed.
-  checks="$(gh api "repos/$GH_REPO/commits/$sha/check-runs?per_page=100" --paginate \
-    --jq ".check_runs[] | select(.check_suite.id != $ignore_suite) |
-      if .status != \"completed\" then \"pending \" + .name
-      elif (.conclusion as \$c | [\"success\",\"skipped\",\"neutral\"] | index(\$c)) then empty
-      else \"failed \" + .name end")"
-  if grep -q '^failed ' <<< "$checks"; then
-    echo "Not merging #$pr; failed:"
-    sed -n 's/^failed //p' <<< "$checks"
-    exit 0
-  fi
-  [ -n "$checks" ] || break
-  if [ "$waited" -ge "$wait" ]; then
-    echo "Not merging #$pr yet; waiting for:"
-    sed -n 's/^pending //p' <<< "$checks"
-    exit 0
-  fi
-  sleep 30
-  waited=$((waited + 30))
-done
+# The checks that decide a merge run the branch's own workflow files, and the label can be
+# put on by anyone who can write to the repository (a workflow on any branch can open a pull
+# request as the GitHub Actions bot and label it). So whoever opened it, a pull request that
+# changes .github/ (workflows, these scripts), the pre-release guard or supply-chain
+# settings is never merged here: a person merges it. Only Dependabot's pull requests, which
+# GitHub itself authors, may bump action pins. Fails closed when the files cannot be read.
+author="$(gh pr list --head "$branch" --state open --json number,author \
+  --jq ".[] | select(.number == $pr) | .author.login")" || author=""
+# A rename lists both paths (the old one may be protected); the API stops at 3000 files.
+pr_files="$(gh api "repos/$GH_REPO/pulls/$pr/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')" || pr_files=""
+if [ -z "$pr_files" ] || [ "$(wc -l <<< "$pr_files")" -ge 2900 ]; then
+  echo "Not merging #$pr: its changed files could not be read."
+  exit 0
+fi
+# shellcheck source=protected-files.sh
+. "$here/protected-files.sh"
+dependabot=false
+case "$author" in app/dependabot | dependabot\[bot\]) only_dependabot_commits "$pr" && dependabot=true ;; esac
+case "$dependabot" in
+  true) ;;
+  *)
+    if grep -qE "$PROTECTED_ALL" <<< "$pr_files" ||
+      { [ "$author" = "$owner" ] && grep -qE "$PROTECTED_AGENT" <<< "$pr_files"; } ||
+      pnpm_trust_changed "$pr" "$sha" "$pr_files"; then
+      echo "Not merging #$pr: it changes .github/ or supply-chain settings; a person merges it."
+      exit 0
+    fi
+    ;;
+esac
+
+# A push made with GITHUB_TOKEN (an agent's, update-branch) starts no workflow, so a head
+# commit can have no ci.yml run at all and would wait forever. Dispatch one (a dispatch
+# made with GITHUB_TOKEN is allowed); the run's own automerge step merges when it passes.
+runs="$(gh run list --workflow ci.yml --commit "$sha" --limit 1 --json databaseId --jq length)"
+if [ "$runs" = "0" ]; then
+  gh workflow run ci.yml --ref "$branch"
+  echo "#$pr has no ci.yml run at $sha (pushed with a token that starts no workflows): started one."
+  exit 0
+fi
+
+# "failed <name>" or "pending <name>" for every check run that has not passed.
+checks="$(gh api "repos/$GH_REPO/commits/$sha/check-runs?per_page=100" --paginate \
+  --jq ".check_runs[] | \"seen\", (select(.check_suite.id != $ignore_suite) |
+    if .status != \"completed\" then \"pending \" + .name
+    elif (.conclusion as \$c | [\"success\",\"skipped\",\"neutral\"] | index(\$c)) then empty
+    else \"failed \" + .name end)")"
+if ! grep -q '^seen$' <<< "$checks"; then
+  echo "Not merging #$pr yet: no check has started on $sha."
+  exit 0
+fi
+checks="$(grep -v '^seen$' <<< "$checks" || true)"
+if grep -q '^failed ' <<< "$checks"; then
+  echo "Not merging #$pr; failed:"
+  sed -n 's/^failed //p' <<< "$checks"
+  exit 0
+fi
+if [ -n "$checks" ]; then
+  echo "Not merging #$pr yet; waiting for:"
+  sed -n 's/^pending //p' <<< "$checks"
+  exit 0
+fi
 
 behind_title="Automation pull request #$pr is behind main"
 behind="$(gh api "repos/$GH_REPO/compare/main...$sha" --jq .behind_by)"
 if [ "$behind" -gt 0 ]; then
   if gh api -X PUT "repos/$GH_REPO/pulls/$pr/update-branch" -f expected_head_sha="$sha" > /dev/null; then
     gh workflow run ci.yml --ref "$branch"
-    echo "#$pr is $behind commit(s) behind main: merged main into $branch and started ci on it; that run merges it."
+    echo "#$pr is $behind commit(s) behind main: merged main into $branch and started CI on it; that run merges it."
     exit 0
   fi
-  # GITHUB_TOKEN cannot write a merge that changes workflow files, for one.
   body="$(mktemp)"
   {
-    echo "Pull request #$pr passed CI but is $behind commit(s) behind main, and the automation"
-    echo "could not merge main into \`$branch\`. Press \"Update branch\" on the pull request (CI"
-    echo "then runs again and the pull request merges itself), or close it."
+    echo "Pull request #$pr passed CI but is $behind commit(s) behind main. Press \"Update"
+    echo "branch\" on the pull request (CI then runs again and the pull request merges"
+    echo "itself), or close it."
     echo
     echo "This issue closes itself when the pull request is merged."
   } > "$body"
@@ -85,53 +119,9 @@ if [ "$behind" -gt 0 ]; then
   exit 0
 fi
 
-# Does a push of these files start <workflow>? Yes when it has no push path filter (or one
-# this cannot read), or when a file matches one of its paths. "**" is read as "*", which
-# can only start a workflow more often than GitHub would, never less.
-paths_of() {
-  [ -f "$1" ] || return 0
-  awk '
-    /^"?on"?:/ { on = 1; next }
-    on && /^[^ #]/ { on = 0 }
-    on && /^  push:/ { push = 1; next }
-    push && /^  [^ #]/ { push = 0 }
-    push && /^    paths:/ { paths = 1; next }
-    paths && /^      - / { sub(/^      - /, ""); sub(/[ ]+#.*$/, ""); print; next }
-    paths && /^    [^ #]/ { paths = 0 }
-  ' "$1" | tr -d "\"'"
-}
-starts() {
-  local patterns pattern file
-  patterns="$(paths_of "$workflows/$1")"
-  [ -n "$patterns" ] && [ -n "$files" ] || return 0
-  while IFS= read -r file; do
-    while IFS= read -r pattern; do
-      case "$pattern" in "!"*) return 0 ;; esac
-      # shellcheck disable=SC2254 # the pattern is a glob on purpose
-      case "$file" in ${pattern//\*\*/*}) return 0 ;; esac
-    done <<< "$patterns"
-  done <<< "$files"
-  return 1
-}
-
-# The files the squash commit will change; when they cannot be read, everything starts.
-files="$(gh api "repos/$GH_REPO/pulls/$pr/files?per_page=100" --paginate --jq '.[].filename')" || files=""
-
 gh pr merge "$pr" --squash --delete-branch
 empty="$(mktemp)"
 : > "$empty"
 bash "$here/issue.sh" "$behind_title" "$empty" > /dev/null || true
-started=()
-for w in ci.yml codeql.yml pages.yml; do
-  if starts "$w"; then
-    gh workflow run "$w" --ref main
-    started+=("${w%.yml}")
-  fi
-done
-# A merged release pull request (it changes the version): publish it now, not at the
-# next daily run. The publish step waits for ci on main before it tags anything.
-if [ "${branch:-}" = "automation/release" ]; then
-  gh workflow run autorelease.yml --ref main -f release=publish
-  started+=("autorelease")
-fi
-echo "Merged #$pr and started ${started[*]} on main."
+gh workflow run ci.yml --ref main
+echo "Merged #$pr and started CI on main."
