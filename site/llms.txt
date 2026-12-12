@@ -1,0 +1,7 @@
+# shipout
+
+> The last step: send the paper out clean. Part of the paper pipeline (paperlock, overfull, proofback, shipout).
+
+- [README](https://github.com/Amet13/shipout/blob/main/README.md)
+- [Pipeline](https://github.com/Amet13/shipout/blob/main/docs/pipeline.md)
+- [Changelog](https://github.com/Amet13/shipout/blob/main/CHANGELOG.md)
