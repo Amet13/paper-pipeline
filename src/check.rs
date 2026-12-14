@@ -28,7 +28,44 @@ pub enum Rule {
     UnusedFile,
 }
 
+/// Severity in the shared finding format (`paper-pipeline/finding/v1`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Severity {
+    /// The bundle would not build, or would leak identity.
+    Error,
+    /// Should not ship, but nothing breaks.
+    Warning,
+}
+
 impl Rule {
+    pub fn severity(self) -> Severity {
+        match self {
+            Self::TodoMarker | Self::LeftoverComment | Self::UnusedFile => Severity::Warning,
+            _ => Severity::Error,
+        }
+    }
+
+    pub fn fix_hint(self) -> &'static str {
+        match self {
+            Self::MissingInput => "Fix the name in \\input or \\include, or remove it.",
+            Self::MissingGraphic => "Add the graphic file or fix the \\includegraphics name.",
+            Self::AbsolutePath => "Use a path relative to the project folder.",
+            Self::MissingBbl => "Build the paper and copy the .bbl next to the main file.",
+            Self::TodoMarker => "Resolve or remove the marker before shipping.",
+            Self::IdentityLink => "Remove or anonymize the link for double-blind review.",
+            Self::IdentityEmail => "Remove the email address for double-blind review.",
+            Self::Acknowledgments => "Remove the acknowledgments for double-blind review.",
+            Self::AuthorBlock => "Replace the author block with the venue's anonymous one.",
+            Self::LeftoverComment => "Run `shipout flatten` or `pack` to drop comments.",
+            Self::UnusedFile => "Delete the file or \\input it.",
+        }
+    }
+
+    pub fn docs_url(self) -> String {
+        "https://github.com/Amet13/shipout#rules".to_string()
+    }
+
     pub fn id(self) -> &'static str {
         match self {
             Self::MissingInput => "missing-input",
@@ -48,16 +85,25 @@ impl Rule {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Finding {
+    /// Always `shipout` (the shared finding format names the tool).
+    pub tool: &'static str,
     pub file: PathBuf,
     pub line: usize,
     pub rule: Rule,
+    pub severity: Severity,
+    pub fix_hint: &'static str,
+    pub docs_url: String,
     pub message: String,
 }
 
 fn add(out: &mut Vec<Finding>, file: &Path, line: usize, rule: Rule, message: impl Into<String>) {
     out.push(Finding {
+        tool: "shipout",
         file: file.to_path_buf(),
         line,
+        severity: rule.severity(),
+        fix_hint: rule.fix_hint(),
+        docs_url: rule.docs_url(),
         rule,
         message: message.into(),
     });
