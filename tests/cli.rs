@@ -143,7 +143,7 @@ fn json_findings_follow_finding_schema_v1() {
     let out = shipout(&["check", "--anonymous", "--json", main.to_str().unwrap()]);
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     let list = v.as_array().unwrap();
-    assert!(!list.is_empty());
+    assert_ne!(list.len(), 0);
     for f in list {
         for key in schema["required"].as_array().unwrap() {
             assert!(f.get(key.as_str().unwrap()).is_some(), "missing {key}: {f}");
@@ -154,8 +154,8 @@ fn json_findings_follow_finding_schema_v1() {
         assert!(f["line"].as_u64().unwrap() >= 1);
         let rule = f["rule"].as_str().unwrap();
         assert!(rule.chars().all(|c| c.is_ascii_lowercase() || c == '-'));
-        assert!(!f["message"].as_str().unwrap().is_empty());
-        assert!(!f["fix_hint"].as_str().unwrap().is_empty());
+        assert_ne!(f["message"].as_str().unwrap().len(), 0);
+        assert_ne!(f["fix_hint"].as_str().unwrap().len(), 0);
         assert!(f["docs_url"].as_str().unwrap().starts_with("https://"));
     }
     let todo = list.iter().find(|f| f["rule"] == "todo-marker").unwrap();
