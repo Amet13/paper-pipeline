@@ -4,6 +4,8 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-14
+
 ### Added
 
 - `check --json` follows the shared finding format `paper-pipeline/finding/v1`: every finding has `tool`, `severity`, `fix_hint` and `docs_url` next to `rule`, `file`, `line` and `message`. The schema is vendored in `docs/schemas/finding-v1.schema.json`.
