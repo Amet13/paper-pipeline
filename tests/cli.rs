@@ -40,13 +40,28 @@ fn flatten_inlines_and_strips() {
 }
 
 #[test]
-fn check_camera_ready_finds_the_todo_only() {
+fn check_camera_ready_finds_no_identity() {
     let main = example().join("main.tex");
     let out = shipout(&["check", main.to_str().unwrap()]);
     assert_eq!(out.status.code(), Some(1));
     let t = stdout(&out);
     assert!(t.contains("main.tex:3  todo-marker"), "{t}");
+    assert!(t.contains("main.tex:11  leftover-comment"), "{t}");
     assert!(!t.contains("identity"), "{t}");
+}
+
+#[test]
+fn check_reports_unused_tex_files() {
+    let d = scratch("unused");
+    fs::create_dir_all(d.join("old")).unwrap();
+    fs::write(d.join("main.tex"), "\\input{a}\n").unwrap();
+    fs::write(d.join("a.tex"), "text\n").unwrap();
+    fs::write(d.join("old/draft.tex"), "text\n").unwrap();
+    let out = shipout(&["check", d.join("main.tex").to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1));
+    let t = stdout(&out);
+    assert!(t.contains("draft.tex:1  unused-file"), "{t}");
+    assert!(!t.contains("a.tex"), "{t}");
 }
 
 #[test]
