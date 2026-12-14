@@ -38,7 +38,7 @@ Try it on [`examples/paper`](examples/paper).
 
 | Command | What it does |
 |---|---|
-| `shipout check <main.tex>` | Reports findings. `--anonymous` adds the double-blind rules; `--json` prints JSON. |
+| `shipout check <main.tex>` | Reports findings. `--anonymous` adds the double-blind rules; `--json` prints JSON in the shared `paper-pipeline/finding/v1` format ([schema](docs/schemas/finding-v1.schema.json)). |
 | `shipout flatten <main.tex>` | Inlines `\input` and `\include` (an `\include` gets `\clearpage` around it) and drops comments. `-o file`, `--keep-comments`. |
 | `shipout pack <main.tex> -o dir` | Writes the bundle. Exit 1 if something it needs is missing. |
 

@@ -134,3 +134,30 @@ fn json_output() {
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(v[0]["rule"], "todo-marker");
 }
+
+#[test]
+fn json_findings_follow_finding_schema_v1() {
+    let schema: serde_json::Value =
+        serde_json::from_str(include_str!("../docs/schemas/finding-v1.schema.json")).unwrap();
+    let main = example().join("main.tex");
+    let out = shipout(&["check", "--anonymous", "--json", main.to_str().unwrap()]);
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let list = v.as_array().unwrap();
+    assert_ne!(list.len(), 0);
+    for f in list {
+        for key in schema["required"].as_array().unwrap() {
+            assert!(f.get(key.as_str().unwrap()).is_some(), "missing {key}: {f}");
+        }
+        assert_eq!(f["tool"], "shipout");
+        let sev = f["severity"].as_str().unwrap();
+        assert!(["error", "warning", "info"].contains(&sev));
+        assert!(f["line"].as_u64().unwrap() >= 1);
+        let rule = f["rule"].as_str().unwrap();
+        assert!(rule.chars().all(|c| c.is_ascii_lowercase() || c == '-'));
+        assert_ne!(f["message"].as_str().unwrap().len(), 0);
+        assert_ne!(f["fix_hint"].as_str().unwrap().len(), 0);
+        assert!(f["docs_url"].as_str().unwrap().starts_with("https://"));
+    }
+    let todo = list.iter().find(|f| f["rule"] == "todo-marker").unwrap();
+    assert_eq!(todo["severity"], "warning");
+}

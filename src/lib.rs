@@ -12,5 +12,5 @@ pub mod project;
 pub mod strip;
 pub mod tex;
 
-pub use check::{Finding, Rule, check};
+pub use check::{Finding, Rule, Severity, check};
 pub use project::Project;
