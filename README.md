@@ -55,6 +55,8 @@ environments and `\verb` lines are left alone.
 | `absolute-path` | A path that starts at `/`, `~` or a drive letter. |
 | `missing-bbl` | `\bibliography` is used but `<main>.bbl` is not next to the main file (arXiv does not run BibTeX). |
 | `todo-marker` | `\todo`, `TODO`, `FIXME` or `XXX`, comments included. |
+| `leftover-comment` | The file has `%` comments (other than markers). They ship in the source; `shipout pack` drops them. One finding per file. |
+| `unused-file` | A `.tex` file in the project that no `\input` or `\include` reaches. |
 | `identity-link` | `--anonymous`: a link to GitHub, GitLab, Hugging Face, ORCID and similar. |
 | `identity-email` | `--anonymous`: an email address. |
 | `acknowledgments` | `--anonymous`: an acknowledgments section. |

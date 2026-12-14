@@ -24,6 +24,8 @@ pub enum Rule {
     IdentityEmail,
     Acknowledgments,
     AuthorBlock,
+    LeftoverComment,
+    UnusedFile,
 }
 
 impl Rule {
@@ -38,6 +40,8 @@ impl Rule {
             Self::IdentityEmail => "identity-email",
             Self::Acknowledgments => "acknowledgments",
             Self::AuthorBlock => "author-block",
+            Self::LeftoverComment => "leftover-comment",
+            Self::UnusedFile => "unused-file",
         }
     }
 }
@@ -129,6 +133,7 @@ pub fn check(project: &Project, anonymous: bool) -> Result<Vec<Finding>, String>
                 .map(|c| (rel.clone(), c.line));
         }
     }
+    unused_files(project, &flat.files, &mut out);
     if let Some((file, line)) = uses_bib {
         let bbl = project.main.with_extension("bbl");
         if !bbl.is_file() {
@@ -150,17 +155,85 @@ pub fn check(project: &Project, anonymous: bool) -> Result<Vec<Finding>, String>
     Ok(out)
 }
 
+/// `.tex` files under the project that no `\input` or `\include` reaches. They would ship
+/// (or confuse a reader) without being part of the paper. Bounded: depth 8, 5000 entries,
+/// hidden folders and symlinks are skipped.
+fn unused_files(project: &Project, used: &[PathBuf], out: &mut Vec<Finding>) {
+    let used: Vec<PathBuf> = used.iter().filter_map(|p| p.canonicalize().ok()).collect();
+    let mut stack = vec![(project.root.clone(), 0usize)];
+    let mut seen = 0usize;
+    while let Some((dir, depth)) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for e in entries.flatten() {
+            seen += 1;
+            if seen > 5000 {
+                return;
+            }
+            let path = e.path();
+            let hidden = e.file_name().to_string_lossy().starts_with('.');
+            let Ok(kind) = e.file_type() else { continue };
+            if hidden || kind.is_symlink() {
+                continue;
+            }
+            if kind.is_dir() {
+                if depth < 8 {
+                    stack.push((path, depth + 1));
+                }
+            } else if path.extension().is_some_and(|x| x == "tex")
+                && path.canonicalize().is_ok_and(|c| !used.contains(&c))
+            {
+                add(
+                    out,
+                    &project.rel(&path),
+                    1,
+                    Rule::UnusedFile,
+                    "No \\input or \\include reaches this file. Delete it, or include it.",
+                );
+            }
+        }
+    }
+}
+
 fn is_absolute(name: &str) -> bool {
     name.starts_with('/') || name.starts_with('~') || name.as_bytes().get(1) == Some(&b':')
 }
 
+const MARKERS: [&str; 4] = ["\\todo", "TODO", "FIXME", "XXX"];
+
+/// A comment that `todo-marker` already reports.
+fn is_marker(comment: &str) -> bool {
+    MARKERS.iter().any(|m| comment.contains(m))
+}
+
 fn scan_lines(raw: &str, rel: &Path, anonymous: bool, out: &mut Vec<Finding>) {
+    // Comments stay readable in a source bundle (arXiv publishes it). One finding per file.
+    let mut comments = (0usize, 0usize);
+    for (i, line) in raw.lines().enumerate() {
+        let code = crate::tex::code_part(line);
+        if code.len() < line.len() && !is_marker(&line[code.len()..]) {
+            if comments.0 == 0 {
+                comments.1 = i + 1;
+            }
+            comments.0 += 1;
+        }
+    }
+    if comments.0 > 0 {
+        add(
+            out,
+            rel,
+            comments.1,
+            Rule::LeftoverComment,
+            format!(
+                "{} comment(s) would ship with the source. Run shipout pack, which drops them.",
+                comments.0
+            ),
+        );
+    }
     for (i, line) in raw.lines().enumerate() {
         let n = i + 1;
-        if let Some(m) = ["\\todo", "TODO", "FIXME", "XXX"]
-            .iter()
-            .find(|m| line.contains(**m))
-        {
+        if let Some(m) = MARKERS.iter().find(|m| line.contains(**m)) {
             add(
                 out,
                 rel,
