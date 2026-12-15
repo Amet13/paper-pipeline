@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. shipout is maintained by one person and a set of agents, so small,
+Thanks for helping. paper-pipeline (the hub of the paper pipeline, and the `shipout` command until it folds into overfull) is maintained by one person and a set of agents, so small,
 focused pull requests with tests get merged fastest. Please read the
 [Code of Conduct](CODE_OF_CONDUCT.md); security reports go through
 [SECURITY.md](SECURITY.md), never a public issue.
@@ -10,7 +10,7 @@ focused pull requests with tests get merged fastest. Please read the
 You need Rust 1.92 or later (`rustup`).
 
 ```bash
-git clone https://github.com/Amet13/shipout && cd shipout
+git clone https://github.com/Amet13/paper-pipeline && cd paper-pipeline
 cargo build
 cargo test --workspace
 ```

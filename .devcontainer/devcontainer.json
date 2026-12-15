@@ -1,5 +1,5 @@
 {
-  "name": "shipout",
+  "name": "paper-pipeline",
   "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
   "postCreateCommand": "rustup toolchain install stable --component rustfmt clippy && rustup default stable && cargo build --locked",
   "customizations": {

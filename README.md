@@ -1,22 +1,29 @@
 <div align="center">
 
-# shipout ▮
+# paper-pipeline ▮
 
-**The last step: send the paper out clean.**
+**The hub of the paper pipeline, and home of the `shipout` command.**
 
-Part of the paper pipeline:
-[paperlock](https://github.com/Amet13/paperlock) → [overfull](https://github.com/Amet13/overfull) → [proofback](https://github.com/Amet13/proofback) → shipout
+The three tools:
+[paperlock](https://github.com/Amet13/paperlock) → [overfull](https://github.com/Amet13/overfull) → [proofback](https://github.com/Amet13/proofback)
 
 </div>
 
-Camera-ready and arXiv want one tidy source: no comments, no leftover TODOs, every file
-present, a `.bbl`, nothing that names you if the review is blind. shipout checks that and
-writes the bundle. It uses fixed rules, never the network and never a model.
+This repository is the hub of the paper pipeline. It holds `crates/pipeline-core` and
+`shared/`, the one copy of the files the three tools carry: the finding schema, the
+repository standards, the site design system and two CI scripts (see [AGENTS.md](AGENTS.md)
+and [docs/pipeline.md](docs/pipeline.md)).
 
-> **This repo is also the hub of the paper pipeline.** It holds `crates/pipeline-core` and `shared/`, the one copy of the files all four tools carry (see [AGENTS.md](AGENTS.md)).
+It also ships `shipout`, the camera-ready and arXiv packer. Camera-ready and arXiv want one
+tidy source: no comments, no leftover TODOs, every file present, a `.bbl`, nothing that
+names you if the review is blind. `shipout` checks that and writes the bundle. It uses fixed
+rules, never the network and never a model.
+
+> **`shipout` is moving.** It is not a fourth tool: its features are being folded into
+> `overfull pack` ([#71](https://github.com/Amet13/paper-pipeline/issues/71)), after which
+> this repo keeps only `pipeline-core` and `shared/`. Until then it works as described below.
 >
-> **Status:** first working slice (flatten, check, pack). Venue profiles, license checks and
-> an arXiv metadata file come next (see [docs/pipeline.md](docs/pipeline.md)).
+> **Status:** first working slice (flatten, check, pack).
 
 ## In one minute
 
@@ -74,7 +81,7 @@ Not yet: `\graphicspath`, `\subfile`, macros that build file names.
 ## Install
 
 ```bash
-cargo install --git https://github.com/Amet13/shipout
+cargo install --git https://github.com/Amet13/paper-pipeline
 ```
 
 Release binaries will follow.
@@ -82,7 +89,7 @@ Release binaries will follow.
 ## GitHub Action
 
 ```yaml
-- uses: Amet13/shipout@main
+- uses: Amet13/paper-pipeline@main
   with:
     path: paper
     main: main.tex

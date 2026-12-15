@@ -1,12 +1,12 @@
 # Security policy
 
-shipout reads files written by you and by tools you run, and (for some commands) writes
+The `shipout` command in this repository reads files written by you and by tools you run, and (for some commands) writes
 to your paper sources. It never uses the network and has no telemetry.
 
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through
-[GitHub security advisories](https://github.com/Amet13/shipout/security/advisories/new).
+[GitHub security advisories](https://github.com/Amet13/paper-pipeline/security/advisories/new).
 Do not open a public issue.
 
 Include what you found, how to reproduce it (a minimal project is enough) and the impact you

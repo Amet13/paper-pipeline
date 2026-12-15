@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.92"
 description = "Shared building blocks of the paper pipeline: a small LaTeX reader and the finding severity."
 license = "MIT"
-repository = "https://github.com/Amet13/shipout"
+repository = "https://github.com/Amet13/paper-pipeline"
 publish = false
 
 [lints.rust]

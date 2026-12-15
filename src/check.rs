@@ -62,7 +62,7 @@ impl Rule {
     }
 
     pub fn docs_url(self) -> String {
-        "https://github.com/Amet13/shipout#rules".to_string()
+        "https://github.com/Amet13/paper-pipeline#rules".to_string()
     }
 
     pub fn id(self) -> &'static str {

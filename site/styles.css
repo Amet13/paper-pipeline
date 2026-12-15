@@ -1,4 +1,4 @@
-/* shipout site. Same design system as overfull, proofback and the other tools: layout, accent
+/* paper-pipeline hub site. Same design system as overfull, proofback and the other tools: layout, accent
    per tool and components come from pipeline.shared.css; tokens from tokens.shared.css (keep both
    byte-identical to the other repositories). Libertinus Serif for text, Commit Mono for code.
    Fonts are self-hosted (SIL OFL 1.1, licences in fonts/). */

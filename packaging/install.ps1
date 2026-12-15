@@ -1,7 +1,7 @@
 # Install the latest shipout release for the current user.
-# Usage: irm https://github.com/Amet13/shipout/releases/latest/download/install.ps1 | iex
+# Usage: irm https://github.com/Amet13/paper-pipeline/releases/latest/download/install.ps1 | iex
 $ErrorActionPreference = "Stop"
-$repo = "Amet13/shipout"
+$repo = "Amet13/paper-pipeline"
 $arch = if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq "Arm64") { "aarch64" } else { "x86_64" }
 $name = "shipout-$arch-pc-windows-msvc"
 $base = "https://github.com/$repo/releases/latest/download"

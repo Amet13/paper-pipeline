@@ -1,10 +1,12 @@
 # AGENTS.md
 
-Guidance for coding agents working on **shipout** itself.
+Guidance for coding agents working on the **paper-pipeline** hub.
 
-shipout gets a LaTeX paper ready to ship: flatten, strip comments, check anonymity and
-build problems, pack a bundle for the venue and arXiv. It is the last step of a four-tool
-pipeline (paperlock, overfull, proofback, shipout).
+The hub keeps what the three tools (paperlock, overfull, proofback) share: `shared/` and
+`crates/pipeline-core`. It also still ships the `shipout` command, which flattens, strips
+comments, checks anonymity and build problems and packs a bundle for the venue and arXiv.
+`shipout` is not a fourth tool: it folds into `overfull pack` (issue #71), so add no new
+features to it that overfull does not also get.
 
 ## Layout
 

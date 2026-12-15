@@ -1,9 +1,9 @@
 #!/bin/sh
 # Install the latest shipout release into ~/.local (no root needed).
-# Usage: curl -fsSL https://github.com/Amet13/shipout/releases/latest/download/install.sh | sh
+# Usage: curl -fsSL https://github.com/Amet13/paper-pipeline/releases/latest/download/install.sh | sh
 set -eu
 
-repo="Amet13/shipout"
+repo="Amet13/paper-pipeline"
 prefix="${SHIPOUT_PREFIX:-$HOME/.local}"
 version="${SHIPOUT_VERSION:-latest}"
 
