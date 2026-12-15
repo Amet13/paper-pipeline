@@ -4,6 +4,10 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+### Changed
+
+- `crates/pipeline-core`: the LaTeX reader and finding severity move into a shared crate, the start of a common library for the four pipeline tools.
+
 ### Added
 
 - `pack` runs `check` first and refuses (exit 2, nothing written) when it reports errors; `--anonymous` and `--venue` add rules and `--force` packs anyway. It also writes `shipout-manifest.json` with the size and SHA-256 of every file in the bundle.
