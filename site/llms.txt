@@ -1,7 +1,0 @@
-# paper-pipeline
-
-> The shared library of the paper pipeline: pipeline-core, the finding format, the design system and repository standards. Not a tool. The tools: paperlock, overfull (including `overfull pack`), proofback.
-
-- [README](https://github.com/Amet13/paper-pipeline/blob/main/README.md)
-- [Pipeline](https://github.com/Amet13/paper-pipeline/blob/main/docs/pipeline.md)
-- [Changelog](https://github.com/Amet13/paper-pipeline/blob/main/CHANGELOG.md)

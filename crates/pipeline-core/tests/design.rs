@@ -1,6 +1,6 @@
-//! The site uses the paper pipeline design system, shared byte for byte by paperlock,
-//! overfull and proofback (site/pipeline.shared.css). It changes only together
-//! with its version line, in all four repositories: update VERSION and HASH here too.
+//! The paper pipeline design system (shared/pipeline.shared.css) is carried byte for byte by the
+//! sites of paperlock, overfull and proofback. It changes only together with its version line,
+//! in all the repositories: update VERSION and HASH here too.
 
 use std::fs;
 
@@ -9,7 +9,11 @@ const VERSION: &str = "v5";
 const HASH: u64 = 0x3b18_363e_064a_5854;
 
 fn read(name: &str) -> String {
-    fs::read_to_string(format!("{}/../../site/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    fs::read_to_string(format!(
+        "{}/../../shared/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap()
 }
 
 #[test]
@@ -23,26 +27,6 @@ fn shared_design_system_is_unchanged() {
     }
     assert_eq!(
         h, HASH,
-        "pipeline.shared.css changed without a new version; change all four repositories together"
+        "pipeline.shared.css changed without a new version; change every repository together"
     );
-}
-
-#[test]
-fn pages_use_the_design_system() {
-    for page in ["index.html", "404.html"] {
-        let html = read(page);
-        assert!(html.contains("data-tool=\"hub\""), "{page} sets its tool");
-        assert!(
-            html.contains("pipeline.shared.css"),
-            "{page} loads the design system"
-        );
-        assert!(
-            html.contains("class=\"pl-bar\""),
-            "{page} has the pipeline bar"
-        );
-        assert!(
-            html.contains("class=\"pl-cards\""),
-            "{page} has the pipeline cards"
-        );
-    }
 }
