@@ -7,6 +7,7 @@
 
 pub mod check;
 pub mod flatten;
+pub mod manifest;
 pub mod pack;
 pub mod project;
 pub mod strip;

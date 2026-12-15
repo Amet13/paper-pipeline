@@ -40,7 +40,7 @@ Try it on [`examples/paper`](examples/paper).
 |---|---|
 | `shipout check <main.tex>` | Reports findings. `--anonymous` adds the double-blind rules; `--json` prints JSON in the shared `paper-pipeline/finding/v1` format ([schema](docs/schemas/finding-v1.schema.json)). |
 | `shipout flatten <main.tex>` | Inlines `\input` and `\include` (an `\include` gets `\clearpage` around it) and drops comments. `-o file`, `--keep-comments`. |
-| `shipout pack <main.tex> -o dir` | Writes the bundle. Exit 1 if something it needs is missing. |
+| `shipout pack <main.tex> -o dir` | Runs `check` first and writes nothing (exit 2) if it reports errors; `--anonymous`, `--venue` add rules, `--force` packs anyway. Writes the bundle and `shipout-manifest.json` (every file with size and SHA-256). Exit 1 if something it needs is missing. |
 
 **Comments** are removed without changing the typeset text: a line that had code keeps a
 bare `%`, a comment-only line and the `comment` environment disappear, `verbatim`-style
