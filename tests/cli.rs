@@ -181,3 +181,15 @@ fn venue_flag_checks_style_mode() {
     let out = shipout(&["check", "--venue", "cvpr", m]);
     assert!(stdout(&out).contains("venue-style"), "{}", stdout(&out));
 }
+
+#[test]
+fn action_declares_the_shared_inputs() {
+    let text = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("action.yml"),
+    )
+    .unwrap();
+    for input in ["path:", "main:", "json:", "anonymous:"] {
+        assert!(text.contains(input), "action.yml misses input {input}");
+    }
+    assert!(!text.contains("paperlock"));
+}

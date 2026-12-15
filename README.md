@@ -75,7 +75,20 @@ Not yet: `\graphicspath`, `\subfile`, macros that build file names.
 cargo install --git https://github.com/Amet13/shipout
 ```
 
-Release binaries and a GitHub Action will follow.
+Release binaries will follow.
+
+## GitHub Action
+
+```yaml
+- uses: Amet13/shipout@main
+  with:
+    path: paper
+    main: main.tex
+    anonymous: true   # optional, double-blind rules
+    json: shipout.json # optional
+```
+
+The step fails when `check` reports anything.
 
 ## The paper pipeline
 

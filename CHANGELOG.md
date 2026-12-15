@@ -4,6 +4,10 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+### Added
+
+- GitHub Action (`action.yml`) with the shared inputs `path`, `main` and `json`, plus `anonymous`: `uses: Amet13/shipout@main`. It builds shipout from the action's source, prints findings and fails the step when `check` reports any.
+
 ### Fixed
 
 - `strip` and `pack` no longer keep every later comment when a verbatim environment opens and closes on the same line, which could leave comments in an anonymous bundle.
