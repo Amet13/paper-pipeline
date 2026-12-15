@@ -4,9 +4,16 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-15
+
 ### Added
 
 - `check --venue neurips|iclr|icml|cvpr|acl` checks the venue style switch: `venue-mode` when the style is in review mode for a camera-ready (or camera-ready mode with `--anonymous`), `venue-style` when the style file is not loaded. Each profile cites its source and check date.
+
+### Changed
+
+- Version line: shipout, overfull, proofback and paperlock now share one release cycle and version line, starting with 0.3.0 for all four. The earlier 2.x and 3.x tags belong to a former project of this repository. No change in output.
+- Site: one header, hero, footer and page width on all four tool sites (design system v4); the website deploys after CI finishes on `main`.
 
 ## 0.2.0 - 2026-12-14
 
