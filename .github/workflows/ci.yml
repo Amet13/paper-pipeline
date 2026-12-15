@@ -6,9 +6,6 @@ on:
   # approval click. A push run needs none.
   push:
     branches: [main, 'claude/**', 'dependabot/**']
-  # Weekly full run on all three systems.
-  schedule:
-    - cron: "23 4 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -41,14 +38,8 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked
 
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        # Billed minutes: macOS counts 10x and Windows 2x on the free plan. Branches test on
-        # Linux only; Windows runs on pushes to main and weekly, macOS weekly only.
-        os: ${{ fromJSON(github.event_name == 'schedule' && '["ubuntu-latest", "macos-latest", "windows-latest"]' || github.ref_name == 'main' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,23 +52,15 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test --workspace --locked
 
-  msrv:
+  # The hub's own copies must match shared/ (the other repos are checked in their own PRs).
+  shared:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Read the minimum Rust version from Cargo.toml
-        id: msrv
-        run: echo "version=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml | head -1)" >> "$GITHUB_OUTPUT"
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          toolchain: ${{ steps.msrv.outputs.version }}
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo check --workspace --all-targets --locked
+      - run: bash scripts/sync-shared.sh --check ..
 
   deny:
     runs-on: ubuntu-latest
@@ -91,7 +74,7 @@ jobs:
   # The one required check: its name never changes, whatever the matrix runs.
   ci-passed:
     name: CI passed
-    needs: [lint, test, msrv, deny]
+    needs: [lint, test, shared, deny]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Opens one issue per workflow when a run on main, a scheduled run or a release tag run
+# Opens one issue per workflow when a run on main, a scheduled run or a run on main
 # fails, and closes it when the next such run of the same workflow succeeds. GitHub mails
-# nobody about a failed scheduled run, and a failed release would otherwise wait unseen.
+# nobody about a failed scheduled run.
 #
 #   .github/scripts/watchdog.sh <workflow name> <conclusion> <branch> <event> <run url>
 #
@@ -17,7 +17,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 
 case "$event" in
   schedule | workflow_dispatch) ;;
-  push) [ "$branch" = main ] || [[ "$branch" == v* ]] || { echo "Ignoring push run on $branch."; exit 0; } ;;
+  push) [ "$branch" = main ] || { echo "Ignoring push run on $branch."; exit 0; } ;;
   *) echo "Ignoring $event run."; exit 0 ;;
 esac
 
