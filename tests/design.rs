@@ -1,5 +1,5 @@
 //! The site uses the paper pipeline design system, shared byte for byte by paperlock,
-//! paperlock, overfull and proofback (site/pipeline.shared.css). It changes only together
+//! overfull and proofback (site/pipeline.shared.css). It changes only together
 //! with its version line, in all four repositories: update VERSION and HASH here too.
 
 use std::fs;
