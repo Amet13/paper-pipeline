@@ -3,7 +3,7 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use shipout::{
-    Project, Venue, check_with,
+    Project, Severity, Venue, check_with,
     pack::{flat_text, pack},
 };
 
@@ -51,6 +51,15 @@ enum Cmd {
         /// Output folder (must be new or empty).
         #[arg(short, long)]
         output: PathBuf,
+        /// Also run the double-blind rules before packing.
+        #[arg(long)]
+        anonymous: bool,
+        /// Also check the venue style switch before packing.
+        #[arg(long, value_enum)]
+        venue: Option<Venue>,
+        /// Pack even when `check` reports errors.
+        #[arg(long)]
+        force: bool,
     },
 }
 
@@ -109,8 +118,34 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Cmd::Pack { main, output } => {
-            let packed = pack(&Project::open(&main)?, &output)?;
+        Cmd::Pack {
+            main,
+            output,
+            anonymous,
+            venue,
+            force,
+        } => {
+            let project = Project::open(&main)?;
+            let errors: Vec<_> = check_with(&project, anonymous, venue)?
+                .into_iter()
+                .filter(|f| f.severity == Severity::Error)
+                .collect();
+            if !errors.is_empty() && !force {
+                for f in &errors {
+                    eprintln!(
+                        "{}:{}  {}  {}",
+                        f.file.display(),
+                        f.line,
+                        f.rule.id(),
+                        f.message
+                    );
+                }
+                return Err(format!(
+                    "check reports {} error(s), so nothing was written. Fix them, or pass --force.",
+                    errors.len()
+                ));
+            }
+            let packed = pack(&project, &output)?;
             for p in &packed.written {
                 println!("{}", p.display());
             }

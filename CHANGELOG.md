@@ -6,6 +6,7 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ### Added
 
+- `pack` runs `check` first and refuses (exit 2, nothing written) when it reports errors; `--anonymous` and `--venue` add rules and `--force` packs anyway. It also writes `shipout-manifest.json` with the size and SHA-256 of every file in the bundle.
 - GitHub Action (`action.yml`) with the shared inputs `path`, `main` and `json`, plus `anonymous`: `uses: Amet13/shipout@main`. It builds shipout from the action's source, prints findings and fails the step when `check` reports any.
 
 ### Fixed
