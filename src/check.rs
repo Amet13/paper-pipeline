@@ -31,15 +31,7 @@ pub enum Rule {
     VenueStyle,
 }
 
-/// Severity in the shared finding format (`paper-pipeline/finding/v1`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Severity {
-    /// The bundle would not build, or would leak identity.
-    Error,
-    /// Should not ship, but nothing breaks.
-    Warning,
-}
+pub use pipeline_core::Severity;
 
 impl Rule {
     pub fn severity(self) -> Severity {

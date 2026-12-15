@@ -1,4 +1,4 @@
-//! A small reader for the parts of LaTeX shipout needs: comments, `{...}` groups and commands
+//! A small reader for the parts of LaTeX the pipeline tools need: comments, `{...}` groups and commands
 //! with one argument. It does not expand macros.
 
 use std::ops::Range;

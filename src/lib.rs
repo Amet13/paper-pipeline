@@ -11,8 +11,9 @@ pub mod manifest;
 pub mod pack;
 pub mod project;
 pub mod strip;
-pub mod tex;
 pub mod venue;
+
+pub use pipeline_core::tex;
 
 pub use check::{Finding, Rule, Severity, check, check_with};
 pub use project::Project;

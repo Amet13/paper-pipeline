@@ -8,7 +8,7 @@ pipeline (paperlock, overfull, proofback, shipout).
 
 ## Layout
 
-- `src/tex.rs` reads comments, `{...}` groups and `\cmd{arg}` calls (no macro expansion).
+- `crates/pipeline-core/src/tex.rs` (shared crate, the base of the pipeline library) reads comments, `{...}` groups and `\cmd{arg}` calls (no macro expansion).
 - `src/strip.rs` removes comments without changing the typeset text (verbatim kept).
 - `src/flatten.rs` inlines `\input` and `\include`; cycles are errors, names stay inside the project.
 - `src/check.rs` holds the rules; `src/pack.rs` writes the bundle; `src/main.rs` is the CLI.
