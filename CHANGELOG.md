@@ -6,6 +6,7 @@ All notable changes to the paper-pipeline shared library. Versions follow [Seman
 
 ### Removed
 
+- The GitHub Pages site (`site/`, the Website workflow and its checks). The hub is a library, so the README is its front page; the other tools' sites link to the repository.
 - The `shipout` command, its GitHub Action, install scripts and release workflows. Use `overfull pack` (same job: flatten, strip comments, bundle for the venue and arXiv). The v0.3.0 `shipout` release stays as the last one. This repository is now the shared library only.
 
 ### Changed
