@@ -161,3 +161,23 @@ fn json_findings_follow_finding_schema_v1() {
     let todo = list.iter().find(|f| f["rule"] == "todo-marker").unwrap();
     assert_eq!(todo["severity"], "warning");
 }
+
+#[test]
+fn venue_flag_checks_style_mode() {
+    let d = scratch("venue");
+    fs::write(d.join("main.tex"), "\\usepackage{neurips_2025}\n").unwrap();
+    let m = d.join("main.tex");
+    let m = m.to_str().unwrap();
+    let out = shipout(&["check", "--venue", "neurips", m]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(
+        stdout(&out).contains("main.tex:1  venue-mode"),
+        "{}",
+        stdout(&out)
+    );
+    assert!(stdout(&out).contains("\\usepackage[final]{neurips_YYYY}"));
+    let out = shipout(&["check", "--venue", "neurips", "--anonymous", m]);
+    assert!(!stdout(&out).contains("venue-mode"), "{}", stdout(&out));
+    let out = shipout(&["check", "--venue", "cvpr", m]);
+    assert!(stdout(&out).contains("venue-style"), "{}", stdout(&out));
+}
