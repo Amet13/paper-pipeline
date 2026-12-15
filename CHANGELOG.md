@@ -17,6 +17,7 @@ All notable changes to the paper-pipeline hub (and the `shipout` command until i
 
 ### Fixed
 
+- `action.yml` was invalid YAML (an unquoted colon in the description), so GitHub could not load the Action; the description is quoted now.
 - `strip` and `pack` no longer keep every later comment when a verbatim environment opens and closes on the same line, which could leave comments in an anonymous bundle.
 
 ## 0.3.0 - 2026-12-15

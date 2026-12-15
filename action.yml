@@ -1,5 +1,5 @@
 name: shipout
-description: Check that a LaTeX paper is ready to ship: no leftovers, builds on the venue and arXiv, anonymous when needed.
+description: "Check that a LaTeX paper is ready to ship: no leftovers, builds on the venue and arXiv, anonymous when needed."
 author: Amet13
 branding:
   icon: check-circle
