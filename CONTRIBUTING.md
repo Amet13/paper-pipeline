@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. paper-pipeline (the hub of the paper pipeline, and the `shipout` command until it folds into overfull) is maintained by one person and a set of agents, so small,
+Thanks for helping. paper-pipeline (the shared library of the paper pipeline) is maintained by one person and a set of agents, so small,
 focused pull requests with tests get merged fastest. Please read the
 [Code of Conduct](CODE_OF_CONDUCT.md); security reports go through
 [SECURITY.md](SECURITY.md), never a public issue.
@@ -34,7 +34,7 @@ in the pipeline are in [docs/repo-standards.md](docs/repo-standards.md).
 
 ## The most useful contribution: a small project that fails
 
-If shipout gave a wrong answer, or missed something a person would catch, send the smallest
+If a tool gave a wrong answer, or missed something a person would catch, send the smallest
 project that shows it (a few lines of `.tex` and the data file) and what you expected.
 
 ## Rules for changes
@@ -43,6 +43,5 @@ project that shows it (a few lines of `.tex` and the data file) and what you exp
 - Treat input files as untrusted: keep reads bounded and inside the project root.
 - No network access and no telemetry.
 - Add or update a test for every behaviour change; never skip or loosen a test to get green.
-- Add a line to `CHANGELOG.md` under `## Unreleased` for user-visible changes. Releases are
-  automatic ([RELEASING.md](RELEASING.md)); never tag or publish by hand.
+- Add a line to `CHANGELOG.md` under `## Unreleased` for user-visible changes.
 - Use plain English in user-facing text. Errors say what to do next.

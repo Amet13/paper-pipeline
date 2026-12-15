@@ -1,7 +1,8 @@
 # Security policy
 
-The `shipout` command in this repository reads files written by you and by tools you run, and (for some commands) writes
-to your paper sources. It never uses the network and has no telemetry.
+This repository is a shared library (`pipeline-core`, schemas, design system, CI scripts). It ships no
+binary, makes no network calls and has no telemetry. Vulnerabilities in the tools themselves go to
+their own repositories.
 
 ## Reporting a vulnerability
 
@@ -14,8 +15,8 @@ expect. You should get a first reply within 7 days.
 
 ## Scope
 
-- The `shipout` command line tool and its release archives and install scripts.
-- The repository's workflows and release process.
+- The `pipeline-core` crate, which the three tools build on.
+- The repository's workflows and shared scripts.
 
 ## Threat model
 
@@ -25,12 +26,11 @@ expect. You should get a first reply within 7 days.
 | Path traversal (paths named in config or in the paper) | Paths named inside a project stay inside the project folder; symlinks leaving it are refused. |
 | Unwanted writes | Only commands documented as writing do so; each has a dry-run or check mode. |
 | Leaking paper content | No network access, no telemetry, no model calls. |
-| Supply chain | `cargo-deny` (licences, advisories, sources) in CI, Dependabot with a 7-day cooldown, SHA-pinned Actions, signed build provenance and SHA-256 checksums on every release, immutable releases, protected tags. |
+| Supply chain | `cargo-deny` (licences, advisories, sources) in CI, Dependabot with a 7-day cooldown, SHA-pinned Actions, protected tags. |
 | Workflow abuse | Read-only default token, least-privilege `permissions`, `persist-credentials: false`, no `pull_request_target`, protected-file guard on automerge, CodeQL for workflows. |
 
 ## Supported versions
 
 | Version | Security fixes |
 |---|---|
-| Latest release | Yes |
-| Older releases | No: update to the latest |
+| Latest `main` | Yes |

@@ -1,12 +1,12 @@
 # Changelog
 
-All notable changes to the paper-pipeline hub (and the `shipout` command until it folds into overfull). Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to the paper-pipeline shared library. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
-### Deprecated
+### Removed
 
-- The `shipout` command and the `Amet13/paper-pipeline` GitHub Action are retired. Use `overfull pack` (same job: flatten, strip comments, bundle for the venue and arXiv). The README, the site and the pipeline docs now present this repository as the shared library only.
+- The `shipout` command, its GitHub Action, install scripts and release workflows. Use `overfull pack` (same job: flatten, strip comments, bundle for the venue and arXiv). The v0.3.0 `shipout` release stays as the last one. This repository is now the shared library only.
 
 ### Changed
 

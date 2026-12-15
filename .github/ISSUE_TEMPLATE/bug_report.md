@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: shipout reported something wrong, or missed something
+about: pipeline-core or a shared file is wrong
 labels: bug
 ---
 

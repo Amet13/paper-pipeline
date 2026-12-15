@@ -3,24 +3,15 @@
 Guidance for coding agents working on the **paper-pipeline** hub.
 
 The hub keeps what the three tools (paperlock, overfull, proofback) share: `shared/` and
-`crates/pipeline-core`. It also still ships the `shipout` command, which flattens, strips
-comments, checks anonymity and build problems and packs a bundle for the venue and arXiv.
-`shipout` is not a fourth tool: it folds into `overfull pack` (issue #71), so add no new
-features to it that overfull does not also get.
+`crates/pipeline-core`. It ships no tool: the old `shipout` command is retired, and packing for
+camera-ready and arXiv is `overfull pack`. Put no end-user command here.
 
 ## Layout
 
 - This repo is also the hub of the paper pipeline. `shared/` holds the one copy of files every tool carries (site CSS, code of conduct, two CI scripts); `shared/MANIFEST` says where each goes and `scripts/sync-shared.sh <parent-dir>` copies them into checkouts of the other repos (`--check` only reports). Change the file in `shared/`, sync, open one PR per repo. The shared docs and the finding schema are in `shared/` too, so the copies in the other repos cannot drift.
 
 - `crates/pipeline-core/src/tex.rs` (shared crate, the base of the pipeline library) reads comments, `{...}` groups and `\cmd{arg}` calls (no macro expansion).
-- `src/strip.rs` removes comments without changing the typeset text (verbatim kept).
-- `src/flatten.rs` inlines `\input` and `\include`; cycles are errors, names stay inside the project.
-- `src/check.rs` holds the rules; `src/pack.rs` writes the bundle; `src/main.rs` is the CLI.
-- `examples/paper/` is a small project used by the tests.
-
-Rule ids (stable, documented in the README): `missing-input`, `missing-graphic`,
-`absolute-path`, `missing-bbl`, `todo-marker`, and with `--anonymous`: `identity-link`,
-`identity-email`, `acknowledgments`, `author-block`.
+- `crates/pipeline-core/tests/design.rs` guards the shared design system in `site/`.
 
 ## Rules
 
@@ -59,8 +50,7 @@ over `assert!(x.is_empty())`. Run the checks again after merging main.
   network reason, once, with `rerun-failed-jobs`.
 - Batch commits: every push starts a full run, and CI minutes are limited. PR checks run on
   Linux only; Windows runs on main, macOS weekly.
-- `.github/` and supply-chain files (`deny.toml`, `rust-toolchain.toml`, `action.yml`,
-  install scripts, `.cargo/config`) are protected: `.github/scripts/protected-files.sh` makes
+- `.github/` and supply-chain files (`deny.toml`, `rust-toolchain.toml`, install scripts, `.cargo/config`) are protected: `.github/scripts/protected-files.sh` makes
   automerge refuse a PR that touches them, so those PRs wait for a person. Do not try to
   loosen that guard.
 - Never bring a PR up to date with main through GitHub ("Update branch", the update-branch
@@ -70,7 +60,6 @@ over `assert!(x.is_empty())`. Run the checks again after merging main.
   on a real conflict, merge or rebase locally and push with your own git credentials and claim an issue by commenting before you start it.
 - Keep workflow actions pinned to full commit SHAs, `permissions: contents: read` by default,
   and `persist-credentials: false` on every checkout.
-- Releases are automatic and need no approval ([RELEASING.md](RELEASING.md)); never tag by hand.
-  When the entry checklist is a GO and `main` is green, release; fix failed release jobs yourself.
+- This repo has no releases; the tools pin `pipeline-core` by commit.
 - Shared repository rules (settings, rulesets, labels, CI conventions) are in
   [docs/repo-standards.md](docs/repo-standards.md); keep this repository inside them.

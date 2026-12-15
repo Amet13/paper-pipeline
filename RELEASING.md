@@ -1,4 +1,6 @@
-# Releasing the paper-pipeline hub
+# Releasing the paper-pipeline tools
+
+The hub itself ships no binary and has no release: the tools pin `pipeline-core` by commit.
 
 Releases are planned, gated and published by agents and workflows. No person approves one.
 This page is the process; every repository in the paper pipeline (overfull, proofback, paperlock
