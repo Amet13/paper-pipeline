@@ -42,7 +42,11 @@ pub fn strip_comments(text: &str) -> String {
             .iter()
             .find(|e| line.contains(&format!("\\begin{{{e}}}")))
         {
-            verbatim = Some(env);
+            // `\begin{verbatim}x\end{verbatim}` on one line is already closed.
+            let begin = line.find(&format!("\\begin{{{env}}}")).unwrap_or(0);
+            if !line[begin..].contains(&format!("\\end{{{env}}}")) {
+                verbatim = Some(env);
+            }
             out.push_str(line);
             continue;
         }
