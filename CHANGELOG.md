@@ -4,6 +4,8 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+### Changed
+
 - `crates/pipeline-core`: the LaTeX reader and finding severity move into a shared crate, the start of a common library for the four pipeline tools.
 
 ### Added
