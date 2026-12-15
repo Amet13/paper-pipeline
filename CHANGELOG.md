@@ -6,6 +6,7 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ### Changed
 
+- `shared/` and `scripts/sync-shared.sh`: this repo is the hub of the paper pipeline and keeps the one copy of the files all four tools carry.
 - `crates/pipeline-core`: the LaTeX reader and finding severity move into a shared crate, the start of a common library for the four pipeline tools.
 
 ### Added

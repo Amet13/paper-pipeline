@@ -1,0 +1,10 @@
+# source in shared/   destination in each repo   repos that carry it
+# Edit the file in shared/, run scripts/sync-shared.sh, open one PR per repo.
+pipeline.shared.css  site/pipeline.shared.css  paper-pipeline paperlock proofback
+pipeline.shared.css  site/src/styles/pipeline.shared.css  overfull
+CODE_OF_CONDUCT.md  CODE_OF_CONDUCT.md  paper-pipeline paperlock proofback overfull
+issue.sh  .github/scripts/issue.sh  paper-pipeline paperlock proofback overfull
+label-dependabot.sh  .github/scripts/label-dependabot.sh  paper-pipeline paperlock proofback overfull
+repo-standards.md  docs/repo-standards.md  paper-pipeline paperlock proofback overfull
+pipeline.md  docs/pipeline.md  paper-pipeline paperlock
+finding-v1.schema.json  docs/schemas/finding-v1.schema.json  paper-pipeline paperlock

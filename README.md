@@ -13,6 +13,8 @@ Camera-ready and arXiv want one tidy source: no comments, no leftover TODOs, eve
 present, a `.bbl`, nothing that names you if the review is blind. shipout checks that and
 writes the bundle. It uses fixed rules, never the network and never a model.
 
+> **This repo is also the hub of the paper pipeline.** It holds `crates/pipeline-core` and `shared/`, the one copy of the files all four tools carry (see [AGENTS.md](AGENTS.md)).
+>
 > **Status:** first working slice (flatten, check, pack). Venue profiles, license checks and
 > an arXiv metadata file come next (see [docs/pipeline.md](docs/pipeline.md)).
 
