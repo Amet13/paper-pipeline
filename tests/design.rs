@@ -31,10 +31,7 @@ fn shared_design_system_is_unchanged() {
 fn pages_use_the_design_system() {
     for page in ["index.html", "404.html"] {
         let html = read(page);
-        assert!(
-            html.contains("data-tool=\"hub\""),
-            "{page} sets its tool"
-        );
+        assert!(html.contains("data-tool=\"hub\""), "{page} sets its tool");
         assert!(
             html.contains("pipeline.shared.css"),
             "{page} loads the design system"
