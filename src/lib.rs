@@ -11,6 +11,8 @@ pub mod pack;
 pub mod project;
 pub mod strip;
 pub mod tex;
+pub mod venue;
 
-pub use check::{Finding, Rule, Severity, check};
+pub use check::{Finding, Rule, Severity, check, check_with};
 pub use project::Project;
+pub use venue::Venue;

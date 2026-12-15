@@ -4,6 +4,10 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+### Added
+
+- `check --venue neurips|iclr|icml|cvpr|acl` checks the venue style switch: `venue-mode` when the style is in review mode for a camera-ready (or camera-ready mode with `--anonymous`), `venue-style` when the style file is not loaded. Each profile cites its source and check date.
+
 ## 0.2.0 - 2026-12-14
 
 ### Added

@@ -57,6 +57,8 @@ environments and `\verb` lines are left alone.
 | `todo-marker` | `\todo`, `TODO`, `FIXME` or `XXX`, comments included. |
 | `leftover-comment` | The file has `%` comments (other than markers). They ship in the source; `shipout pack` drops them. One finding per file. |
 | `unused-file` | A `.tex` file in the project that no `\input` or `\include` reaches. |
+| `venue-mode` | `--venue`: the venue style is in review mode for a camera-ready (or the other way round with `--anonymous`). |
+| `venue-style` | `--venue`: the venue style file is not loaded. |
 | `identity-link` | `--anonymous`: a link to GitHub, GitLab, Hugging Face, ORCID and similar. |
 | `identity-email` | `--anonymous`: an email address. |
 | `acknowledgments` | `--anonymous`: an acknowledgments section. |

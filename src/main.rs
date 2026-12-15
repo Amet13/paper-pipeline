@@ -3,7 +3,7 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use shipout::{
-    Project, check,
+    Project, Venue, check_with,
     pack::{flat_text, pack},
 };
 
@@ -28,6 +28,9 @@ enum Cmd {
         /// Also report names, links, emails and acknowledgments (double-blind review).
         #[arg(long)]
         anonymous: bool,
+        /// Also check the venue style switch (review vs camera-ready).
+        #[arg(long, value_enum)]
+        venue: Option<Venue>,
         /// Print findings as JSON.
         #[arg(long)]
         json: bool,
@@ -66,9 +69,10 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
         Cmd::Check {
             main,
             anonymous,
+            venue,
             json,
         } => {
-            let findings = check(&Project::open(&main)?, anonymous)?;
+            let findings = check_with(&Project::open(&main)?, anonymous, venue)?;
             if json {
                 println!(
                     "{}",

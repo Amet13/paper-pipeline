@@ -8,6 +8,7 @@ use crate::flatten::flatten;
 use crate::project::Project;
 use crate::strip::strip_comments;
 use crate::tex::calls;
+use crate::venue::{Mode, Venue};
 
 /// Extensions LaTeX tries for `\includegraphics` without one.
 pub const GRAPHIC_EXTS: [&str; 5] = ["pdf", "png", "jpg", "jpeg", "eps"];
@@ -26,6 +27,8 @@ pub enum Rule {
     AuthorBlock,
     LeftoverComment,
     UnusedFile,
+    VenueMode,
+    VenueStyle,
 }
 
 /// Severity in the shared finding format (`paper-pipeline/finding/v1`).
@@ -41,7 +44,9 @@ pub enum Severity {
 impl Rule {
     pub fn severity(self) -> Severity {
         match self {
-            Self::TodoMarker | Self::LeftoverComment | Self::UnusedFile => Severity::Warning,
+            Self::TodoMarker | Self::LeftoverComment | Self::UnusedFile | Self::VenueStyle => {
+                Severity::Warning
+            }
             _ => Severity::Error,
         }
     }
@@ -59,6 +64,8 @@ impl Rule {
             Self::AuthorBlock => "Replace the author block with the venue's anonymous one.",
             Self::LeftoverComment => "Run `shipout flatten` or `pack` to drop comments.",
             Self::UnusedFile => "Delete the file or \\input it.",
+            Self::VenueMode => "Switch the venue style option as the message says.",
+            Self::VenueStyle => "Load the venue style file, or drop --venue.",
         }
     }
 
@@ -79,6 +86,8 @@ impl Rule {
             Self::AuthorBlock => "author-block",
             Self::LeftoverComment => "leftover-comment",
             Self::UnusedFile => "unused-file",
+            Self::VenueMode => "venue-mode",
+            Self::VenueStyle => "venue-style",
         }
     }
 }
@@ -112,6 +121,16 @@ fn add(out: &mut Vec<Finding>, file: &Path, line: usize, rule: Rule, message: im
 /// Runs every rule. `anonymous` adds the double-blind rules (names, links, emails,
 /// acknowledgments); leave it off for a camera-ready.
 pub fn check(project: &Project, anonymous: bool) -> Result<Vec<Finding>, String> {
+    check_with(project, anonymous, None)
+}
+
+/// Like [`check`], plus the style switch of `venue` when given: a review-mode style in a
+/// camera-ready, or a camera-ready style in an anonymous submission.
+pub fn check_with(
+    project: &Project,
+    anonymous: bool,
+    venue: Option<Venue>,
+) -> Result<Vec<Finding>, String> {
     let flat = flatten(project, false)?;
     let mut out = Vec::new();
     for (file, line, name) in &flat.missing {
@@ -180,6 +199,9 @@ pub fn check(project: &Project, anonymous: bool) -> Result<Vec<Finding>, String>
         }
     }
     unused_files(project, &flat.files, &mut out);
+    if let Some(v) = venue {
+        venue_findings(project, &flat.files, anonymous, v, &mut out)?;
+    }
     if let Some((file, line)) = uses_bib {
         let bbl = project.main.with_extension("bbl");
         if !bbl.is_file() {
@@ -199,6 +221,60 @@ pub fn check(project: &Project, anonymous: bool) -> Result<Vec<Finding>, String>
     }
     out.sort_by(|a, b| (&a.file, a.line, a.rule.id()).cmp(&(&b.file, b.line, b.rule.id())));
     Ok(out)
+}
+
+fn venue_findings(
+    project: &Project,
+    files: &[PathBuf],
+    anonymous: bool,
+    venue: Venue,
+    out: &mut Vec<Finding>,
+) -> Result<(), String> {
+    let want = if anonymous { Mode::Review } else { Mode::Final };
+    for file in files {
+        let text = project.read(file)?;
+        if let Some(d) = venue.detect(&text) {
+            if d.mode != want {
+                let src = venue.source();
+                add(
+                    out,
+                    &project.rel(file),
+                    d.line,
+                    Rule::VenueMode,
+                    format!(
+                        "The {} style is in {} mode. For {} use {} (rule from {}, checked {}).",
+                        venue.id(),
+                        if want == Mode::Final {
+                            "review"
+                        } else {
+                            "camera-ready"
+                        },
+                        if anonymous {
+                            "an anonymous submission"
+                        } else {
+                            "the camera-ready"
+                        },
+                        venue.switch(want),
+                        src.url,
+                        src.checked
+                    ),
+                );
+            }
+            return Ok(());
+        }
+    }
+    add(
+        out,
+        &project.rel(&project.main),
+        1,
+        Rule::VenueStyle,
+        format!(
+            "No {} style file is loaded; expected {}.",
+            venue.id(),
+            venue.switch(want)
+        ),
+    );
+    Ok(())
 }
 
 /// `.tex` files under the project that no `\input` or `\include` reaches. They would ship
