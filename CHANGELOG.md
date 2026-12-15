@@ -1,21 +1,23 @@
 # Changelog
 
-All notable changes to shipout. Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to the paper-pipeline hub (and the `shipout` command until it folds into overfull). Versions follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
 ### Changed
 
-- `shared/` and `scripts/sync-shared.sh`: this repo is the hub of the paper pipeline and keeps the one copy of the files all four tools carry.
+- The repository is renamed from shipout to paper-pipeline: all links, install scripts, the Action reference (`Amet13/paper-pipeline`), the Pages site and the shared pipeline docs now say so. The pipeline is three tools (paperlock, overfull, proofback) plus this hub; `shipout` stays as a command here until it folds into `overfull pack`.
+- `shared/ and `scripts/sync-shared.sh`: this repo is the hub of the paper pipeline and keeps the one copy of the files all four tools carry.
 - `crates/pipeline-core`: the LaTeX reader and finding severity move into a shared crate, the start of a common library for the four pipeline tools.
 
 ### Added
 
 - `pack` runs `check` first and refuses (exit 2, nothing written) when it reports errors; `--anonymous` and `--venue` add rules and `--force` packs anyway. It also writes `shipout-manifest.json` with the size and SHA-256 of every file in the bundle.
-- GitHub Action (`action.yml`) with the shared inputs `path`, `main` and `json`, plus `anonymous`: `uses: Amet13/shipout@main`. It builds shipout from the action's source, prints findings and fails the step when `check` reports any.
+- GitHub Action (`action.yml`) with the shared inputs `path`, `main` and `json`, plus `anonymous`: `uses: Amet13/paper-pipeline@main`. It builds shipout from the action's source, prints findings and fails the step when `check` reports any.
 
 ### Fixed
 
+- `action.yml` was invalid YAML (an unquoted colon in the description), so GitHub could not load the Action; the description is quoted now.
 - `strip` and `pack` no longer keep every later comment when a verbatim environment opens and closes on the same line, which could leave comments in an anonymous bundle.
 
 ## 0.3.0 - 2026-12-15

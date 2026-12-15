@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.92"
 description = "Get a LaTeX paper ready to ship: flatten, strip comments, check anonymity, pack for the venue and arXiv."
 license = "MIT"
-repository = "https://github.com/Amet13/shipout"
+repository = "https://github.com/Amet13/paper-pipeline"
 readme = "README.md"
 publish = false
 

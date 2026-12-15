@@ -1,7 +1,7 @@
-# shipout
+# paper-pipeline
 
-> The last step: send the paper out clean. Part of the paper pipeline (paperlock, overfull, proofback, shipout).
+> The hub of the paper pipeline: shared finding format, repository standards and the shipout packer. The tools: paperlock, overfull, proofback.
 
-- [README](https://github.com/Amet13/shipout/blob/main/README.md)
-- [Pipeline](https://github.com/Amet13/shipout/blob/main/docs/pipeline.md)
-- [Changelog](https://github.com/Amet13/shipout/blob/main/CHANGELOG.md)
+- [README](https://github.com/Amet13/paper-pipeline/blob/main/README.md)
+- [Pipeline](https://github.com/Amet13/paper-pipeline/blob/main/docs/pipeline.md)
+- [Changelog](https://github.com/Amet13/paper-pipeline/blob/main/CHANGELOG.md)
