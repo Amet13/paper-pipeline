@@ -1,4 +1,4 @@
-//! Shared building blocks of the paper pipeline (paperlock, overfull, proofback, shipout).
+//! Shared building blocks of the paper pipeline (paperlock, overfull, proofback).
 
 pub mod tex;
 

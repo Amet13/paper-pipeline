@@ -9,7 +9,7 @@ const VERSION: &str = "v5";
 const HASH: u64 = 0x3b18_363e_064a_5854;
 
 fn read(name: &str) -> String {
-    fs::read_to_string(format!("{}/site/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    fs::read_to_string(format!("{}/../../site/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
 }
 
 #[test]
