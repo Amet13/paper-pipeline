@@ -4,6 +4,10 @@ All notable changes to shipout. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+### Fixed
+
+- `strip` and `pack` no longer keep every later comment when a verbatim environment opens and closes on the same line, which could leave comments in an anonymous bundle.
+
 ## 0.3.0 - 2026-12-15
 
 ### Added
