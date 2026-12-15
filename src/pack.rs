@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use crate::check::GRAPHIC_EXTS;
 use crate::flatten::flatten;
+use crate::manifest::{MANIFEST_NAME, write_manifest};
 use crate::project::Project;
 use crate::strip::strip_comments;
 use crate::tex::calls;
@@ -93,6 +94,9 @@ pub fn pack(project: &Project, out: &Path) -> Result<Packed, String> {
         ));
     }
     packed.written.sort();
+    let main_name = main_name.to_string_lossy();
+    write_manifest(out, &main_name, &packed.written)?;
+    packed.written.push(PathBuf::from(MANIFEST_NAME));
     Ok(packed)
 }
 

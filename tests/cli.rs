@@ -90,6 +90,15 @@ fn pack_writes_a_clean_bundle() {
     }
     assert!(!dir.join("sections").exists());
     assert!(!dir.join("refs.bib").exists());
+    let manifest: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(dir.join("shipout-manifest.json")).unwrap())
+            .unwrap();
+    assert_eq!(manifest["tool"], "shipout");
+    let files = manifest["files"].as_array().unwrap();
+    assert!(files.iter().any(|f| f["path"] == "main.tex"));
+    for f in files {
+        assert_eq!(f["sha256"].as_str().unwrap().len(), 64);
+    }
     // A second run must not overwrite.
     let again = shipout(&["pack", main.to_str().unwrap(), "-o", dir.to_str().unwrap()]);
     assert_eq!(again.status.code(), Some(2));
@@ -192,4 +201,29 @@ fn action_declares_the_shared_inputs() {
         assert!(text.contains(input), "action.yml misses input {input}");
     }
     assert!(!text.contains("paperlock"));
+}
+
+#[test]
+fn pack_refuses_when_check_has_errors_unless_forced() {
+    let d = scratch("refuse");
+    fs::write(
+        d.join("main.tex"),
+        "\\input{gone}\n\\includegraphics{nope}\n",
+    )
+    .unwrap();
+    let main = d.join("main.tex");
+    let out = d.join("out");
+    let refused = shipout(&["pack", main.to_str().unwrap(), "-o", out.to_str().unwrap()]);
+    assert_eq!(refused.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("missing-input"));
+    assert!(!out.exists(), "nothing may be written when pack refuses");
+    let forced = shipout(&[
+        "pack",
+        main.to_str().unwrap(),
+        "-o",
+        out.to_str().unwrap(),
+        "--force",
+    ]);
+    assert_eq!(forced.status.code(), Some(1));
+    assert!(out.join("shipout-manifest.json").is_file());
 }
