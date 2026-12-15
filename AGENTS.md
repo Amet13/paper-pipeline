@@ -8,6 +8,8 @@ pipeline (paperlock, overfull, proofback, shipout).
 
 ## Layout
 
+- This repo is also the hub of the paper pipeline. `shared/` holds the one copy of files every tool carries (site CSS, code of conduct, two CI scripts); `shared/MANIFEST` says where each goes and `scripts/sync-shared.sh <parent-dir>` copies them into checkouts of the other repos (`--check` only reports). Change the file in `shared/`, sync, open one PR per repo. Shared docs (`docs/pipeline.md`, `docs/repo-standards.md`, `docs/schemas/`) live only here; the other repos link to them.
+
 - `crates/pipeline-core/src/tex.rs` (shared crate, the base of the pipeline library) reads comments, `{...}` groups and `\cmd{arg}` calls (no macro expansion).
 - `src/strip.rs` removes comments without changing the typeset text (verbatim kept).
 - `src/flatten.rs` inlines `\input` and `\include`; cycles are errors, names stay inside the project.
