@@ -4,7 +4,7 @@ about: pipeline-core or a shared file is wrong
 labels: bug
 ---
 
-**What happened** (paste the command and its output)
+**What happened** (paste the code or command and its output)
 
 **What you expected**
 

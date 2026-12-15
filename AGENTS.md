@@ -3,8 +3,7 @@
 Guidance for coding agents working on the **paper-pipeline** hub.
 
 The hub keeps what the three tools (paperlock, overfull, proofback) share: `shared/` and
-`crates/pipeline-core`. It ships no tool: the old `shipout` command is retired, and packing for
-camera-ready and arXiv is `overfull pack`. Put no end-user command here.
+`crates/pipeline-core`. It ships no tool, no binary and no releases. Put no end-user command here.
 
 ## Layout
 
@@ -23,7 +22,7 @@ camera-ready and arXiv is `overfull pack`. Put no end-user command here.
 - Add or update tests for every behavior change. Never skip, ignore or loosen a test to get green.
 - Plain, short English in docs and messages. Errors say what to do next.
 - Note user-visible changes in `CHANGELOG.md` under `## Unreleased`.
-- Part of a four-tool pipeline ([docs/pipeline.md](docs/pipeline.md)): keep the shared
+- Shared by the three tools of the pipeline ([docs/pipeline.md](docs/pipeline.md)): keep the shared
   conventions there (exit codes, `file:line  rule-id  message`, `--json`).
 
 ## Before you commit and push
@@ -34,6 +33,7 @@ Run what CI runs and push only when it passes; a red push costs free CI minutes.
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
+bash scripts/sync-shared.sh --check ..
 ```
 
 CI uses the newest stable clippy (`rustup update stable`); prefer `assert_eq!(x.len(), 0)`
@@ -49,9 +49,9 @@ over `assert!(x.is_empty())`. Run the checks again after merging main.
   (for example a bot merge commit from "Update branch"), push a small genuine commit (a
   CHANGELOG line), never an empty one. Re-run only a job that failed for a runner or
   network reason, once, with `rerun-failed-jobs`.
-- Batch commits: every push starts a full run, and CI minutes are limited. PR checks run on
-  Linux only; Windows runs on main, macOS weekly.
-- `.github/` and supply-chain files (`deny.toml`, `rust-toolchain.toml`, install scripts, `.cargo/config`) are protected: `.github/scripts/protected-files.sh` makes
+- Batch commits: every push starts a full run, and CI minutes are limited. All checks run on
+  Linux only.
+- `.github/` and supply-chain files (`deny.toml`, `rust-toolchain.toml`, `.cargo/config`) are protected: `.github/scripts/protected-files.sh` makes
   automerge refuse a PR that touches them, so those PRs wait for a person. Do not try to
   loosen that guard.
 - Never bring a PR up to date with main through GitHub ("Update branch", the update-branch
@@ -61,6 +61,6 @@ over `assert!(x.is_empty())`. Run the checks again after merging main.
   on a real conflict, merge or rebase locally and push with your own git credentials and claim an issue by commenting before you start it.
 - Keep workflow actions pinned to full commit SHAs, `permissions: contents: read` by default,
   and `persist-credentials: false` on every checkout.
-- This repo has no releases; the tools pin `pipeline-core` by commit.
+- This repo has no releases, tags or version bumps; the tools pin `pipeline-core` by commit. Do not add release tooling.
 - Shared repository rules (settings, rulesets, labels, CI conventions) are in
   [docs/repo-standards.md](docs/repo-standards.md); keep this repository inside them.

@@ -1,4 +1,4 @@
-# Opens one issue per workflow when a run on main, a scheduled run or a release tag run
+# Opens one issue per workflow when a run on main, a scheduled run or a run on main
 # fails, and closes it when the next such run succeeds. GitHub mails nobody about a failed
 # scheduled run. Runs on pull requests are not reported: their authors see them.
 # The logic is in .github/scripts/watchdog.sh.

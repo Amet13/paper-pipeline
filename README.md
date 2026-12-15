@@ -34,19 +34,7 @@ together. See [AGENTS.md](AGENTS.md) and [docs/pipeline.md](docs/pipeline.md).
 pipeline-core = { version = "0.3.0", git = "https://github.com/Amet13/paper-pipeline", rev = "<commit>" }
 ```
 
-Pin a commit; the crate is not on crates.io. paperlock depends on it this way today.
-
-## `shipout` is retired
-
-The camera-ready and arXiv packer that used to live here is now **`overfull pack`**:
-
-```console
-$ overfull pack paper/main.tex -o out/
-```
-
-Install overfull from [its repository](https://github.com/Amet13/overfull). The old `shipout`
-command and the `Amet13/paper-pipeline` GitHub Action are deprecated and get no more
-fixes. Migration notes are in the [CHANGELOG](CHANGELOG.md).
+Pin a commit; the crate is not on crates.io and the hub has no releases or tags.
 
 ## License
 

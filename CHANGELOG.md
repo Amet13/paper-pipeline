@@ -4,10 +4,14 @@ All notable changes to the paper-pipeline shared library. Versions follow [Seman
 
 ## Unreleased
 
+### Changed
+
+- The hub is library-only and has no release cycle: no versions, tags or GitHub Releases (the old shipout `v0.x`, `v2.x` and `v3.x` tags and releases are deleted and the `release tags` ruleset is removed); the tools pin `pipeline-core` by commit. CI is trimmed to fmt, clippy, test, `sync-shared --check` and `cargo-deny`; CodeQL, Scorecard, the code-scanning mirror, the MSRV job, the Windows and macOS runs and the dev container are gone.
+
 ### Removed
 
 - The GitHub Pages site (`site/`, the Website workflow and its checks). The hub is a library, so the README is its front page; the other tools' sites link to the repository.
-- The `shipout` command, its GitHub Action, install scripts and release workflows. Use `overfull pack` (same job: flatten, strip comments, bundle for the venue and arXiv). The v0.3.0 `shipout` release stays as the last one. This repository is now the shared library only.
+- The `shipout` command, its GitHub Action, install scripts and release workflows. Use `overfull pack` (same job: flatten, strip comments, bundle for the venue and arXiv). This repository is now the shared library only.
 
 ### Changed
 

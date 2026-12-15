@@ -26,8 +26,8 @@ expect. You should get a first reply within 7 days.
 | Path traversal (paths named in config or in the paper) | Paths named inside a project stay inside the project folder; symlinks leaving it are refused. |
 | Unwanted writes | Only commands documented as writing do so; each has a dry-run or check mode. |
 | Leaking paper content | No network access, no telemetry, no model calls. |
-| Supply chain | `cargo-deny` (licences, advisories, sources) in CI, Dependabot with a 7-day cooldown, SHA-pinned Actions, protected tags. |
-| Workflow abuse | Read-only default token, least-privilege `permissions`, `persist-credentials: false`, no `pull_request_target`, protected-file guard on automerge, CodeQL for workflows. |
+| Supply chain | `cargo-deny` (licences, advisories, sources) in CI, Dependabot with a 7-day cooldown, SHA-pinned Actions. |
+| Workflow abuse | Read-only default token, least-privilege `permissions`, `persist-credentials: false`, no `pull_request_target`, protected-file guard on automerge. |
 
 ## Supported versions
 
