@@ -4,6 +4,10 @@ All notable changes to the paper-pipeline hub (and the `shipout` command until i
 
 ## Unreleased
 
+### Deprecated
+
+- The `shipout` command and the `Amet13/paper-pipeline` GitHub Action are retired. Use `overfull pack` (same job: flatten, strip comments, bundle for the venue and arXiv). The README, the site and the pipeline docs now present this repository as the shared library only.
+
 ### Changed
 
 - The repository is renamed from shipout to paper-pipeline: all links, install scripts, the Action reference (`Amet13/paper-pipeline`), the Pages site and the shared pipeline docs now say so. The pipeline is three tools (paperlock, overfull, proofback) plus this hub; `shipout` stays as a command here until it folds into `overfull pack`.

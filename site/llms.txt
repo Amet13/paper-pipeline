@@ -1,6 +1,6 @@
 # paper-pipeline
 
-> The hub of the paper pipeline: shared finding format, repository standards and the shipout packer. The tools: paperlock, overfull, proofback.
+> The shared library of the paper pipeline: pipeline-core, the finding format, the design system and repository standards. Not a tool. The tools: paperlock, overfull (including `overfull pack`), proofback.
 
 - [README](https://github.com/Amet13/paper-pipeline/blob/main/README.md)
 - [Pipeline](https://github.com/Amet13/paper-pipeline/blob/main/docs/pipeline.md)
