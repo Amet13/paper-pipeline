@@ -10,7 +10,7 @@ inputs:
     required: false
     default: .
   main:
-    description: Main .tex file, relative to path. Required: shipout follows its \input files.
+    description: 'Main .tex file, relative to path. Required: shipout follows its \input files.'
     required: false
     default: main.tex
   anonymous:
