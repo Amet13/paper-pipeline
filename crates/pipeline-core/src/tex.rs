@@ -16,6 +16,14 @@ pub fn code_part(line: &str) -> &str {
     line
 }
 
+/// `text` with every `%` comment removed (`\%` kept) and the line structure kept.
+pub fn strip_comments(text: &str) -> String {
+    text.split('\n')
+        .map(code_part)
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// Calls `f(line number, byte offset of the line, code part)` for every line.
 pub fn each_code_line(text: &str, mut f: impl FnMut(usize, usize, &str)) {
     let mut offset = 0;
@@ -118,6 +126,14 @@ mod tests {
         assert_eq!(g[0].arg, "f/x");
         assert_eq!(g[0].line, 4);
         assert_eq!(&t[g[0].span.clone()], "\\includegraphics[width=3cm]{f/x}");
+    }
+
+    #[test]
+    fn strip_comments_keeps_lines() {
+        assert_eq!(
+            strip_comments("a % b\n50\\% c\n\\\\% d"),
+            "a \n50\\% c\n\\\\"
+        );
     }
 
     #[test]

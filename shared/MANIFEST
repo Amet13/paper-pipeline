@@ -8,3 +8,8 @@ label-dependabot.sh  .github/scripts/label-dependabot.sh  paper-pipeline paperlo
 repo-standards.md  docs/repo-standards.md  paper-pipeline paperlock proofback overfull
 pipeline.md  docs/pipeline.md  paper-pipeline paperlock
 finding-v1.schema.json  docs/schemas/finding-v1.schema.json  paper-pipeline paperlock
+CODEOWNERS  .github/CODEOWNERS  paper-pipeline paperlock proofback overfull
+scorecard.yml  .github/workflows/scorecard.yml  paperlock overfull
+code-scanning-issue.yml  .github/workflows/code-scanning-issue.yml  paperlock proofback
+requirements-release.txt  .github/requirements-release.txt  paperlock proofback
+watchdog.sh  .github/scripts/watchdog.sh  paperlock proofback
