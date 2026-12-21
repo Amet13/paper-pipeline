@@ -8,7 +8,7 @@ The hub keeps what the three tools (paperlock, overfull, proofback) share: `shar
 ## Layout
 
 - This repo has no website, no GitHub Pages and no user docs: it is a library and a set of shared files, and the README is its front page.
-- This repo is also the hub of the paper pipeline. `shared/` holds the one copy of files every tool carries (design-system CSS, code of conduct, two CI scripts); `shared/MANIFEST` says where each goes and `scripts/sync-shared.sh <parent-dir>` copies them into checkouts of the other repos (`--check` only reports). Change the file in `shared/`, sync, open one PR per repo. The shared docs and the finding schema are in `shared/` too, so the copies in the other repos cannot drift.
+- This repo is also the hub of the paper pipeline. `shared/` holds the one copy of files every tool carries (design-system CSS, site fonts and theme script, code of conduct, CI scripts); `shared/MANIFEST` says where each goes and `scripts/sync-shared.sh <parent-dir>` copies them into checkouts of the other repos (`--check` only reports). Change the file in `shared/`, sync, open one PR per repo. The shared docs and the finding schema are in `shared/` too, so the copies in the other repos cannot drift.
 
 - `crates/pipeline-core/src/tex.rs` (shared crate, the base of the pipeline library) reads comments, `{...}` groups and `\cmd{arg}` calls (no macro expansion).
 - `crates/pipeline-core/tests/design.rs` guards the shared design system CSS in `shared/`.
