@@ -24,11 +24,32 @@ pub fn strip_comments(text: &str) -> String {
         .join("\n")
 }
 
-/// Calls `f(line number, byte offset of the line, code part)` for every line.
+const VERBATIM: [&str; 4] = ["verbatim", "lstlisting", "minted", "Verbatim"];
+
+/// Calls `f(line number, byte offset of the line, code part)` for every line. Comments, text
+/// inside verbatim-like environments and everything from `\verb` on are left out.
 pub fn each_code_line(text: &str, mut f: impl FnMut(usize, usize, &str)) {
     let mut offset = 0;
+    let mut inside: Option<&str> = None;
     for (n, line) in text.split_inclusive('\n').enumerate() {
-        f(n + 1, offset, code_part(line));
+        let mut code = code_part(line);
+        if let Some(env) = inside {
+            if code.contains(&format!("\\end{{{env}}}")) {
+                inside = None;
+            }
+        } else if let Some(env) = VERBATIM
+            .iter()
+            .find(|e| code.contains(&format!("\\begin{{{e}}}")))
+        {
+            if !code.contains(&format!("\\end{{{env}}}")) {
+                inside = Some(env);
+            }
+        } else {
+            if let Some(i) = code.find("\\verb") {
+                code = &code[..i];
+            }
+            f(n + 1, offset, code);
+        }
         offset += line.len();
     }
 }
@@ -111,6 +132,14 @@ pub fn calls(text: &str, name: &str) -> Vec<Call> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn code_lines_skip_verbatim_and_verb() {
+        let t = "a\n\\begin{verbatim}\n\\input{x}\n\\end{verbatim}\nb \\verb|\\input{y}|\nc\n";
+        let mut seen = Vec::new();
+        super::each_code_line(t, |n, _, code| seen.push((n, code.trim().to_string())));
+        assert_eq!(seen, [(1, "a".into()), (5, "b".into()), (6, "c".into())]);
+    }
+
     use super::*;
 
     #[test]
