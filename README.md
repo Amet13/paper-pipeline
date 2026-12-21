@@ -17,6 +17,7 @@ share, kept in one place so the three stay consistent.
 | `pipeline-core` | [`crates/pipeline-core`](crates/pipeline-core) | Rust crate: a LaTeX reader (comments, `{...}` groups, `\cmd{arg}` calls, no macro expansion) and the shared `Severity`. |
 | Finding format | [`shared/finding-v1.schema.json`](shared/finding-v1.schema.json) | The `paper-pipeline/finding/v1` JSON every tool prints with `--json`. |
 | Design system CSS | [`shared/pipeline.shared.css`](shared/pipeline.shared.css) | One stylesheet carried by the sites of all three tools. |
+| Site fonts and theme script | [`shared/fonts`](shared/fonts), [`shared/theme.js`](shared/theme.js) | Carried by the sites of paperlock and proofback. |
 | Repository standards | [`shared/repo-standards.md`](shared/repo-standards.md), CI scripts, code of conduct | The same GitHub setup in every repo. |
 
 ## Syncing shared files
