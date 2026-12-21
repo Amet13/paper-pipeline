@@ -4,6 +4,10 @@ All notable changes to the paper-pipeline shared library. Versions follow [Seman
 
 ## Unreleased
 
+### Fixed
+
+- `each_code_line` skips `verbatim`, `Verbatim`, `lstlisting` and `minted` blocks and everything after `\verb`, so tools no longer read commands from code samples.
+
 ### Changed
 
 - The hub is library-only and has no release cycle: no versions, tags or GitHub Releases (the old shipout `v0.x`, `v2.x` and `v3.x` tags and releases are deleted and the `release tags` ruleset is removed); the tools pin `pipeline-core` by commit. CI is trimmed to fmt, clippy, test, `sync-shared --check` and `cargo-deny`; CodeQL, Scorecard, the code-scanning mirror, the MSRV job, the Windows and macOS runs and the dev container are gone.
