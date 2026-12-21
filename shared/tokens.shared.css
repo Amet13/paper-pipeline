@@ -1,0 +1,33 @@
+/* shared tokens v2
+   Shared by paperlock, proofback (site/tokens.shared.css) and overfull
+   (site/src/styles/tokens.shared.css). Keep the copies byte-identical; change a
+   value only together with the version in the first line, in all repositories. */
+
+:root {
+  --ok: #24653a;
+  --warn: #8a5000;
+  --error: #b0122b;
+  --info: #2b5591;
+  --focus: #0b57d0;
+  --mono: "Source Code Pro", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+  --tex: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ok: #86d39a;
+    --warn: #f0c35e;
+    --error: #ff8a78;
+    --info: #92bdf5;
+    --focus: #8cc8ff;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ok: #86d39a;
+  --warn: #f0c35e;
+  --error: #ff8a78;
+  --info: #92bdf5;
+  --focus: #8cc8ff;
+}

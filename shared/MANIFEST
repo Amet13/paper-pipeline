@@ -2,6 +2,8 @@
 # Edit the file in shared/, run scripts/sync-shared.sh, open one PR per repo.
 pipeline.shared.css  site/pipeline.shared.css  paperlock proofback
 pipeline.shared.css  site/src/styles/pipeline.shared.css  overfull
+tokens.shared.css  site/tokens.shared.css  paperlock proofback
+tokens.shared.css  site/src/styles/tokens.shared.css  overfull
 CODE_OF_CONDUCT.md  CODE_OF_CONDUCT.md  paper-pipeline paperlock proofback overfull
 issue.sh  .github/scripts/issue.sh  paper-pipeline paperlock proofback overfull
 label-dependabot.sh  .github/scripts/label-dependabot.sh  paper-pipeline paperlock proofback overfull

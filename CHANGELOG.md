@@ -11,6 +11,7 @@ All notable changes to the paper-pipeline shared library. Versions follow [Seman
 
 ### Changed
 
+- New shared look for the three tool sites: white and dark green, Source Serif, Source Sans and Source Code Pro, and styles for the "try it on the page" hero. `tokens.shared.css` is now synced from `shared/` too.
 - The hub is library-only and has no release cycle: no versions, tags or GitHub Releases (the old shipout `v0.x`, `v2.x` and `v3.x` tags and releases are deleted and the `release tags` ruleset is removed); the tools pin `pipeline-core` by commit. CI is trimmed to fmt, clippy, test, `sync-shared --check` and `cargo-deny`; CodeQL, Scorecard, the code-scanning mirror, the MSRV job, the Windows and macOS runs and the dev container are gone.
 
 ### Removed
