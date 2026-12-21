@@ -24,32 +24,157 @@ pub fn strip_comments(text: &str) -> String {
         .join("\n")
 }
 
-const VERBATIM: [&str; 4] = ["verbatim", "lstlisting", "minted", "Verbatim"];
+/// Environments LaTeX does not typeset as text (or drops altogether).
+const SKIPPED_ENVS: [&str; 8] = [
+    "verbatim",
+    "verbatim*",
+    "Verbatim",
+    "Verbatim*",
+    "lstlisting",
+    "lstlisting*",
+    "minted",
+    "comment",
+];
 
-/// Calls `f(line number, byte offset of the line, code part)` for every line. Comments, text
-/// inside verbatim-like environments and everything from `\verb` on are left out.
+/// `text` with everything LaTeX does not typeset as text blanked out: comments, verbatim-like
+/// environments, the `comment` environment, `\verb|..|`, `\iffalse..\fi` and whatever follows
+/// `\end{document}`. Byte offsets and line breaks stay the same, so a range found in the result
+/// is also a range of `text`. A block that is never closed is kept: better to read too much
+/// than to skip text without saying so.
+pub fn mask(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = String::with_capacity(text.len());
+    let mut kept = 0;
+    let mut i = 0;
+    while i < bytes.len() {
+        let skip_to = match bytes[i] {
+            b'%' => line_end(text, i),
+            b'\\' => {
+                let name = command_name(text, i + 1);
+                if name.is_empty() {
+                    i += 2;
+                    continue;
+                }
+                let after = i + 1 + name.len();
+                if let Some(end) = hidden_until(text, name, after) {
+                    end
+                } else {
+                    i = url_end(text, name, after).unwrap_or(after);
+                    continue;
+                }
+            }
+            _ => {
+                i += 1;
+                continue;
+            }
+        };
+        out.push_str(&text[kept..i]);
+        for c in text[i..skip_to].chars() {
+            if matches!(c, '\n' | '\r') {
+                out.push(c);
+            } else {
+                out.extend(std::iter::repeat_n(' ', c.len_utf8()));
+            }
+        }
+        kept = skip_to;
+        i = skip_to;
+    }
+    out.push_str(&text[kept..]);
+    out
+}
+
+fn line_end(text: &str, from: usize) -> usize {
+    text[from..].find('\n').map_or(text.len(), |p| from + p)
+}
+
+/// The letters (and `@`) of a command name that starts at `at`.
+fn command_name(text: &str, at: usize) -> &str {
+    let bytes = text.as_bytes();
+    let mut end = at;
+    while bytes
+        .get(end)
+        .is_some_and(|b| b.is_ascii_alphabetic() || *b == b'@')
+    {
+        end += 1;
+    }
+    text.get(at..end).unwrap_or("")
+}
+
+/// Where the hidden text ends when the command `name` (whose name stops at `after`) starts some.
+fn hidden_until(text: &str, name: &str, after: usize) -> Option<usize> {
+    match name {
+        "begin" => {
+            let env = &text[group(text, after)?];
+            if !SKIPPED_ENVS.contains(&env) {
+                return None;
+            }
+            let end = format!("\\end{{{env}}}");
+            text[after..].find(&end).map(|p| after + p + end.len())
+        }
+        "end" => (&text[group(text, after)?] == "document").then_some(text.len()),
+        "iffalse" => iffalse_end(text, after),
+        "verb" | "lstinline" => {
+            let start = after + usize::from(text[after..].starts_with('*'));
+            let delim = text[start..].chars().next()?;
+            if delim.is_whitespace() || (name == "lstinline" && matches!(delim, '{' | '[')) {
+                return None;
+            }
+            let body = start + delim.len_utf8();
+            let stop = line_end(text, start);
+            Some(
+                text.get(body..stop)
+                    .and_then(|t| t.find(delim))
+                    .map_or(stop, |p| body + p + delim.len_utf8()),
+            )
+        }
+        _ => None,
+    }
+}
+
+/// The end of the `\fi` or `\else` that closes an `\iffalse`, with nested conditionals counted.
+fn iffalse_end(text: &str, from: usize) -> Option<usize> {
+    let bytes = text.as_bytes();
+    let mut depth = 1;
+    let mut i = from;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'%' => i = line_end(text, i),
+            b'\\' => {
+                let name = command_name(text, i + 1);
+                i += 1 + name.len().max(1);
+                match name {
+                    "fi" => depth -= 1,
+                    "else" if depth == 1 => depth = 0,
+                    // `\iff` is a symbol; `\ifthenelse{` and etoolbox's `\ifbool{` take no `\fi`.
+                    n if n.starts_with("if") && n != "iff" && bytes.get(i) != Some(&b'{') => {
+                        depth += 1;
+                    }
+                    _ => {}
+                }
+                if depth == 0 {
+                    return Some(i);
+                }
+            }
+            _ => i += 1,
+        }
+    }
+    None
+}
+
+/// The end of the address in `\url{..}` and friends, where `%` is not a comment.
+fn url_end(text: &str, name: &str, after: usize) -> Option<usize> {
+    if !matches!(name, "url" | "href" | "path" | "nolinkurl") {
+        return None;
+    }
+    let end = group(text, after)?.end;
+    (end < line_end(text, after)).then_some(end)
+}
+
+/// Calls `f(line number, byte offset of the line, line)` for every line of [`mask`]ed text.
 pub fn each_code_line(text: &str, mut f: impl FnMut(usize, usize, &str)) {
     let mut offset = 0;
-    let mut inside: Option<&str> = None;
-    for (n, line) in text.split_inclusive('\n').enumerate() {
-        let mut code = code_part(line);
-        if let Some(env) = inside {
-            if code.contains(&format!("\\end{{{env}}}")) {
-                inside = None;
-            }
-        } else if let Some(env) = VERBATIM
-            .iter()
-            .find(|e| code.contains(&format!("\\begin{{{e}}}")))
-        {
-            if !code.contains(&format!("\\end{{{env}}}")) {
-                inside = Some(env);
-            }
-        } else {
-            if let Some(i) = code.find("\\verb") {
-                code = &code[..i];
-            }
-            f(n + 1, offset, code);
-        }
+    for (n, line) in mask(text).split_inclusive('\n').enumerate() {
+        f(n + 1, offset, line);
         offset += line.len();
     }
 }
@@ -137,7 +262,37 @@ mod tests {
         let t = "a\n\\begin{verbatim}\n\\input{x}\n\\end{verbatim}\nb \\verb|\\input{y}|\nc\n";
         let mut seen = Vec::new();
         super::each_code_line(t, |n, _, code| seen.push((n, code.trim().to_string())));
+        seen.retain(|(_, code)| !code.is_empty());
         assert_eq!(seen, [(1, "a".into()), (5, "b".into()), (6, "c".into())]);
+    }
+
+    fn visible(t: &str) -> String {
+        let m = mask(t);
+        assert_eq!(m.len(), t.len(), "offsets must not move");
+        assert_eq!(m.matches('\n').count(), t.matches('\n').count());
+        m.split_whitespace().collect::<Vec<_>>().join(" ")
+    }
+
+    #[test]
+    fn mask_hides_only_what_is_not_typeset() {
+        for (tex, want) in [
+            ("a \\verb|x{| b", "a b"),
+            ("a \\verb\u{a7}x\u{a7} b % \u{e9}", "a b"),
+            ("\\verbatiminput{f} b", "\\verbatiminput{f} b"),
+            ("a \\lstinline!%! b", "a b"),
+            ("a\n\\begin{comment}\nx\n\\end{comment}\nb", "a b"),
+            ("a \\iffalse x \\ifx y \\fi $\\iff$ z \\fi b", "a b"),
+            ("a \\iffalse x \\else y \\fi b", "a y \\fi b"),
+            ("a \\end{document} b", "a"),
+            ("\\url{h/%20x} b % c", "\\url{h/%20x} b"),
+            ("50\\% a \\\\% b", "50\\% a \\\\"),
+            // Never closed: kept.
+            ("a \\iffalse b", "a \\iffalse b"),
+            ("a \\begin{verbatim} b", "a \\begin{verbatim} b"),
+            ("a \\", "a \\"),
+        ] {
+            assert_eq!(visible(tex), want, "{tex:?}");
+        }
     }
 
     use super::*;
