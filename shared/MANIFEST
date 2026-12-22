@@ -27,3 +27,12 @@ fonts/source-serif-4-400.woff2  site/fonts/source-serif-4-400.woff2  paperlock p
 fonts/source-serif-4-600.woff2  site/fonts/source-serif-4-600.woff2  paperlock proofback
 fonts/source-serif-4-700.woff2  site/fonts/source-serif-4-700.woff2  paperlock proofback
 theme.js  site/theme.js  paperlock proofback
+quality.yml  .github/workflows/quality.yml  paperlock proofback overfull
+# Each repo keeps its own protected-files.sh, repo.sh (SHIPPED_PATHS, PAGES_PATHS) and release.sh.
+automerge.sh  .github/scripts/automerge.sh  paperlock proofback
+release-pr.sh  .github/scripts/release-pr.sh  paperlock proofback
+release-level.sh  .github/scripts/release-level.sh  paperlock proofback
+label-agent.sh  .github/scripts/label-agent.sh  paperlock proofback
+automerge.yml  .github/workflows/automerge.yml  paperlock proofback
+release-proposal.yml  .github/workflows/release-proposal.yml  paperlock proofback
+watchdog.yml  .github/workflows/watchdog.yml  paperlock proofback

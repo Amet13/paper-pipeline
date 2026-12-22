@@ -18,6 +18,7 @@ share, kept in one place so the three stay consistent.
 | Finding format | [`shared/finding-v1.schema.json`](shared/finding-v1.schema.json) | The `paper-pipeline/finding/v1` JSON every tool prints with `--json`. |
 | Design system CSS | [`shared/pipeline.shared.css`](shared/pipeline.shared.css) | One stylesheet carried by the sites of all three tools. |
 | Site fonts and theme script | [`shared/fonts`](shared/fonts), [`shared/theme.js`](shared/theme.js) | Carried by the sites of paperlock and proofback. |
+| Automation | `shared/*.yml`, `shared/*.sh` | Merge, release proposal and watchdog (paperlock, proofback); weekly coverage and mutation testing (all three). Each repo keeps its own `repo.sh`, `protected-files.sh` and `release.sh`. |
 | Repository standards | [`shared/repo-standards.md`](shared/repo-standards.md), CI scripts, code of conduct | The same GitHub setup in every repo. |
 
 ## Syncing shared files
