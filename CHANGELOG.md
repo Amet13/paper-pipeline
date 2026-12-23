@@ -6,6 +6,7 @@ All notable changes to the paper-pipeline shared library. Versions follow [Seman
 
 ### Fixed
 
+- `finding-v1.schema.json` no longer requires `file` and `line`, which findings without a place in a file never had. overfull carries the same copy now instead of its own.
 - `each_code_line` skips `verbatim`, `Verbatim`, `lstlisting` and `minted` blocks and everything after `\verb`, so tools no longer read commands from code samples.
 - New `tex::mask`, which `each_code_line` now uses: only the `\verb|..|` itself is skipped, not the rest of its line, and `\verbatiminput` no longer counts as `\verb`. The `comment` environment, `\iffalse..\fi` and text after `\end{document}` are skipped too, and `%` inside `\url` is not a comment.
 
